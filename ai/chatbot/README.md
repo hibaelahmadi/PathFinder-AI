@@ -1,607 +1,708 @@
-# Questionnaire PathFinder AI
+# PathFinder AI — Student Orientation Questionnaire
 
-Prototype en terminal du questionnaire de collecte du profil étudiant.
+## Overview
 
-## Lancement
+The PathFinder AI questionnaire collects academic, personal
+and professional information from Moroccan students to help
+them identify suitable higher education opportunities after
+obtaining their baccalaureate.
 
-Depuis la racine du dépôt :
+It generates a structured student profile used by the P5
+recommendation engine to provide personalized academic
+recommendations.
 
-```bat
-python ai\chatbot\chatbot.py
+## Main Features
+
+- Interactive questionnaire in English.
+- Moroccan baccalaureate stream selection.
+- National and regional examination grades.
+- Automatic selection of examination subjects.
+- Automatic subject coefficients.
+- Decimal grade input.
+- Academic interest selection.
+- Skills assessment.
+- Career objective selection.
+- Preferred city and mobility preferences.
+- Public and private institution preferences.
+- Annual tuition budget selection.
+- Answer review and correction.
+- Student profile confirmation.
+- Integration with the recommendation engine.
+
+## Module Structure
+
+| File | Description |
+|---|---|
+| `chatbot.py` | Terminal-based questionnaire |
+| `questionnaire.py` | Questionnaire logic and session management |
+| `exam_subjects.py` | Examination subjects and coefficients |
+| `serie_bac.py` | Baccalaureate stream recognition |
+| `validation_profil.py` | Student profile validation |
+| `saisie_notes.py` | Subject grade validation |
+| `interets_gemini.py` | AI-assisted interest classification |
+| `competences_gemini.py` | AI-assisted skill classification |
+| `objectif_gemini.py` | AI-assisted career goal classification |
+| `mobilite_gemini.py` | AI-assisted mobility interpretation |
+| `gemini_config.py` | Gemini configuration |
+| `prompts/` | AI system prompts |
+| `test_*.py` | Automated unit tests |
+
+## Questionnaire Workflow
+
+```mermaid
+flowchart TD
+    A[Start questionnaire] --> B[Baccalaureate stream]
+    B --> C[Academic interests and preferences]
+    C --> D[Examination grades]
+    D --> E[Review saved answers]
+    E --> F{Confirm profile?}
+    F -->|No| G[Correct answers]
+    G --> E
+    F -->|Yes| H[Student profile]
+    H --> I[Personalized recommendations]
 ```
 
-Python est nécessaire. Aucune bibliothèque externe n'est requise.
+## Student Information
 
-### Lancement avec le vocabulaire externe
+The questionnaire collects information in five main
+categories:
 
-Depuis la racine du dépôt dans PowerShell, avec l'environnement Gemini déjà
-préparé, remplace le chemin d'exemple par celui de ton fichier JSON :
+| Category | Information |
+|---|---|
+| Academic background | Baccalaureate stream and examination grades |
+| Interests | Preferred subjects, fields and activities |
+| Skills | Student competencies and abilities |
+| Career objective | Desired profession or career domain |
+| Study preferences | City, mobility, institution type and budget |
 
-```powershell
-.\.venv\Scripts\python.exe ai\chatbot\chatbot.py --vocabulaire 'C:\chemin\vers\vocabulaire.json'
+## Baccalaureate Streams
+
+Students select their baccalaureate stream from the
+available Moroccan education pathways.
+
+Supported streams include:
+
+- Mathematical Sciences A.
+- Mathematical Sciences B.
+- Physical Sciences.
+- Life and Earth Sciences.
+- Agricultural Sciences.
+- Electrical Engineering Sciences and Technologies.
+- Mechanical Engineering Sciences and Technologies.
+- Economic Sciences.
+- Accounting and Management Sciences.
+- Literature.
+- Humanities.
+- Applied Arts.
+- Traditional Education — Arabic Language.
+- Traditional Education — Sharia Sciences.
+- Professional Baccalaureate — Commerce.
+- Professional Baccalaureate — Accounting.
+- Professional Baccalaureate — Administrative Management.
+- Professional Baccalaureate — Logistics.
+
+Each supported stream is associated with its corresponding
+regional and national examination subjects.
+
+## Adaptive Academic Questions
+
+The questionnaire dynamically adapts academic questions
+according to the selected baccalaureate stream.
+
+Students are asked only about subjects applicable to their
+regional and national examinations.
+
+For example:
+
+### Mathematical Sciences A
+
+Regional examination subjects:
+
+| Subject | Coefficient |
+|---|---:|
+| First Foreign Language | 4 |
+| Arabic | 2 |
+| Islamic Education | 2 |
+| History and Geography | 2 |
+
+National examination subjects:
+
+| Subject | Coefficient |
+|---|---:|
+| Mathematics | 9 |
+| Physics and Chemistry | 7 |
+| Life and Earth Sciences | 3 |
+| Philosophy | 2 |
+| Second Foreign Language | 2 |
+
+### Mathematical Sciences B
+
+National examination subjects:
+
+| Subject | Coefficient |
+|---|---:|
+| Mathematics | 9 |
+| Physics and Chemistry | 7 |
+| Engineering Sciences | 3 |
+| Philosophy | 2 |
+| Second Foreign Language | 2 |
+
+Examination subjects and coefficients are defined in
+`exam_subjects.py`.
+
+The coefficient tables should be maintained according to
+the applicable Moroccan examination regulations.
+
+## Examination Grades
+
+Students provide:
+
+- Overall national examination grade.
+- Overall regional examination grade.
+- Individual regional examination subject grades.
+- Individual national examination subject grades.
+
+All grades must be between 0 and 20.
+
+Decimal grades are supported.
+
+Examples:
+
+```text
+15
+16.25
+17.50
+18.75
 ```
 
-Le JSON reste hors du dépôt. Son objet `categories` doit contenir les listes
-de codes textuels uniques `required_subjects`, `interests`, `skills` et
-`career_paths`. Elles sont transmises à `main()` comme matières, intérêts,
-compétences et métiers. Les autres métadonnées du fichier sont ignorées.
-Un fichier absent, illisible ou mal formé provoque un message indiquant son
-chemin et arrête le lancement avant toute question ou sauvegarde.
-Sans `--vocabulaire`, le lancement précédent est conservé.
+A grade of zero is a valid academic result and is not
+treated as missing information.
 
-Cette option concerne uniquement le terminal et ne modifie pas le contrat P2.
-Les codes provisoires restent à valider. Les extractions utilisent Gemini si
-sa configuration et ses dépendances sont disponibles ; sinon le parcours
-continue avec des catégories non renseignées. Aucune bibliothèque externe
-n'est nécessaire pour le parcours classique. Le profil local est toujours
-sauvegardé uniquement après confirmation, à l'emplacement décrit ci-dessous.
+## Automatic Subject Coefficients
 
-## Tests
+Subject coefficients are automatically assigned according
+to the selected baccalaureate stream and examination type.
 
-Depuis la racine du dépôt :
+Students do not need to enter or modify coefficients.
 
-```powershell
-python -B -m unittest discover -s ai/chatbot -p 'test*.py' -v
+For example:
+
+```json
+{
+  "national:mathematiques": {
+    "grade": 17.5,
+    "coefficient": 9
+  },
+  "national:physique_chimie": {
+    "grade": 16.25,
+    "coefficient": 7
+  }
+}
 ```
 
-Les tests utilisent des réponses fictives et ne sauvegardent aucun profil.
-La commande de lancement a également été vérifiée avec une copie temporaire
-du chatbot, sans remplacer le profil local.
+Changing the baccalaureate stream invalidates dependent
+academic answers so that the questionnaire can request
+the appropriate examination subjects.
 
-## Fonctionnalités actuelles
+## Academic Interests
 
-- Collecte du bac, de la ville souhaitée, des intérêts, de la mobilité,
-  de l'objectif et des compétences déclarées.
-- Questions de précision selon les mots-clés informatique ou biologie.
-- Question sur les autres villes si la mobilité est acceptée.
-- Affichage, correction et confirmation du profil.
-- Sauvegarde locale dans profil_test.json après confirmation.
-  Chaque lancement confirmé remplace le fichier précédent.
+Students select their preferred academic fields from
+standardized options.
 
-## Fonctions publiques de questionnaire.py
+Available interest categories include:
 
-Ces fonctions n'utilisent ni `input`, ni `print`, ni sauvegarde. Le terminal
-et la sauvegarde sont gérés par `chatbot.py`. La confirmation est aussi
-exposée par l’adaptateur synchrone décrit ci-dessous.
+- Computer Science.
+- Data and Artificial Intelligence.
+- Mathematics.
+- Physics.
+- Biology.
+- Health.
+- Engineering.
+- Business and Management.
+- Economics and Finance.
+- Law.
+- Literature and Languages.
+- Humanities.
+- Arts and Design.
+- Education.
+- Environmental Sciences.
+- Tourism and Hospitality.
+- Agriculture.
 
-| Fonction | Paramètres | Résultat |
-| --- | --- | --- |
-| `choisir_question_interets(interets)` | Texte des intérêts, ou `None`. | Texte de la question de précision : informatique, biologie ou question générique. La recherche des mots-clés ignore les majuscules. |
-| `creer_profil()` | Aucun. | Nouveau dictionnaire contenant les onze champs du profil à `None` et `confirme` à `False`. |
-| `prochaine_question(reponses)` | Dictionnaire des réponses déjà traitées. | Dictionnaire avec `question_code` et `question_text`, ou `None` si toutes les questions applicables sont traitées. |
-| `traiter_reponse(reponses, question_code, answer_text)` | Réponses actuelles, code de la question attendue et réponse textuelle. | État actualisé décrit ci-dessous. Refuse une réponse à une autre question ou après la fin du questionnaire. |
-| `corriger_reponse(reponses, question_code, answer_text)` | Réponses actuelles, code d'une question déjà traitée et nouvelle réponse textuelle. | Même état, avec en plus `answer_codes_to_delete`. Refuse un code inconnu, une question non traitée ou `autres_villes` si la mobilité n'est pas `oui`. |
+Additional questions help identify activities related
+to the selected interests.
 
-L'ordre des questions est : `bac`, `ville_souhaitee`, `interets`,
-`precision_interets`, `mobilite`, `autres_villes`, `objectif`,
-`competences_declarees`. La question `autres_villes` n'est applicable que
-si `mobilite` vaut `oui`.
+Interest categories are converted into standardized
+codes compatible with the academic catalogue and
+recommendation engine.
 
-### Validation et résultat d'une réponse
+## Student Skills
 
-`traiter_reponse` et `corriger_reponse` partagent les mêmes règles :
-`answer_text` doit être une chaîne, les espaces au début et à la fin sont
-retirés, et une réponse vide devient `None` sauf pour la mobilité. Pour
-`mobilite`, seules `oui`, `non` et `je ne sais pas` sont acceptées, sans
-tenir compte des majuscules ; une réponse vide est refusée.
+Students can declare skills such as:
 
-Les deux fonctions travaillent sur une copie et préservent le dictionnaire
-reçu. Elles renvoient :
+- Analysis.
+- Logical reasoning.
+- Problem-solving.
+- Programming.
+- Statistical analysis.
+- Scientific experimentation.
+- Communication.
+- Teamwork.
+- Organization.
+- Creativity.
+- Project management.
+- Written expression.
+- Foreign languages.
 
-- `reponses` : copie actualisée, ou copie des réponses initiales en cas d'erreur ;
-- `next_question` : prochaine question applicable, ou `None` ;
-- `ready_for_confirmation` : `True` uniquement si toutes les questions
-  applicables ont été traitées ;
-- `errors` : liste de messages d'erreur, vide en cas de succès.
+These competencies are used by the recommendation engine
+to evaluate compatibility with academic programs.
 
-`corriger_reponse` renvoie aussi `answer_codes_to_delete`, la liste des codes
-effectivement supprimés. Cette liste est vide en cas d'erreur.
+## Career Objective
 
-`ready_for_confirmation` ne signifie jamais que le profil est confirmé.
-Même après une correction refusée, il peut rester `True` si les réponses
-initiales étaient complètes : il faut donc vérifier `errors`. Seul le `oui`
-explicite au résumé dans le terminal passe `confirme` à `True`, puis déclenche
-la sauvegarde JSON.
+Students select a professional objective from available
+career categories.
 
-### Question non traitée et réponse vide
+Examples include:
 
-Une clé absente de `reponses` correspond à une question non traitée. Une clé
-présente avec la valeur `None` correspond à une question déjà traitée dont
-la réponse a été laissée vide ; elle ne sera pas redemandée automatiquement.
+- Software engineer.
+- Data analyst.
+- Artificial intelligence specialist.
+- Engineer.
+- Healthcare professional.
+- Financial professional.
+- Teacher.
+- Legal professional.
 
-Exemples : `{}` attend le bac, tandis que `{"bac": None}` attend la ville.
-Commencer la collecte avec `{}`, et non avec `creer_profil()` : les champs
-préremplis à `None` seraient considérés comme déjà traités. Le profil est
-reconstruit avec `creer_profil()` et les réponses pour afficher le résumé.
+The career objective is converted into a standardized
+career code and transmitted to the recommendation engine.
 
-### Corrections et réponses dépendantes
+## Geographic Preferences
 
-Si la valeur normalisée change :
+The questionnaire asks students to select their preferred
+city and indicate whether they are willing to study in
+another city.
 
-- corriger `interets` supprime `precision_interets` si elle existe ;
-- corriger `mobilite` supprime `autres_villes` si elle existe.
+Available mobility options:
 
-Une dépendance est supprimée même si sa valeur était `None`. Une réponse
-inchangée après normalisation conserve ses dépendances. Les autres réponses
-sont conservées.
+- Yes.
+- No.
+- Not sure.
 
-Le terminal reprend ensuite les questions manquantes avec
-`prochaine_question` et `traiter_reponse`, reconstruit le profil et représente
-le résumé pour confirmation. Par exemple, informatique vers biologie demande
-une nouvelle précision ; mobilité `oui` vers `non` efface les anciennes villes
-sans les redemander ; `non` vers `oui` demande les autres villes.
+When relocation is accepted, the student can select
+additional study destinations.
 
-## Champs préparés pour le profil
+These preferences are used to identify geographically
+suitable academic programs.
 
-Les trois champs suivants sont présents dans `creer_profil()`. Leur structure
-prévue est :
+## Institution Preferences
 
-| Champ | Valeur prévue |
-| --- | --- |
-| `notes` | Objet matière → nombre entre 0 et 20 inclus, ou `None` si non renseigné. Omettre les matières sans note ; une note de `0` reste une vraie valeur. |
-| `budget_annuel_max` | Nombre positif ou nul, ou `None` si non renseigné. Montant annuel maximal en DH pour les frais de scolarité uniquement, hors frais d'inscription, logement et transport. Un budget de `0` reste une vraie valeur. |
-| `type_etablissement` | `"public"`, `"prive"` ou `None` (sans préférence ou non renseigné). |
+Students can choose between:
 
-Leurs textes sont préparés dans `QUESTIONS`, avec Entrée pour passer, mais
-leurs questions ne sont pas encore intégrées au parcours. Ils apparaissent
-actuellement à `null` dans le profil JSON sauvegardé par le terminal et dans
-`profile` renvoyé par l'adaptateur. P2 a confirmé ces trois champs ; sa validation
-backend doit encore être adaptée. Aucune logique backend n'est ajoutée ici.
+- Public institutions.
+- Private institutions.
+- Both public and private institutions.
 
-Les codes des matières attendent la validation P4/P5 : aucune liste de
-matières n'est définie. Les validations isolées ne collectent pas encore
-ces informations et ne construisent pas l'objet `notes`.
+The selected preference is used by the recommendation
+engine to filter higher education opportunities.
 
-## Limites actuelles
+## Annual Tuition Budget
 
-- Aucun LLM ni module RAG connecté.
-- Compréhension des intérêts limitée à des mots-clés.
-- Validation des réponses encore partielle.
-- Aucun scoring ni recommandation de formation.
-- Profil étudiant encore partiel.
-- Intégration backend et format final du profil en attente de coordination
-  avec P2/P5 (personnes 2 et 5).
+Students select their maximum annual tuition budget
+in Moroccan dirhams (MAD).
 
-Utiliser des données fictives pour les tests.
-Le fichier profil_test.json est exclu de Git.
+The budget applies to annual tuition fees only.
 
+It does not include:
 
-## Adaptateur synchrone pour l'intégration
+- Accommodation.
+- Transportation.
+- Registration fees.
+- Other living expenses.
 
-Depuis la racine du dépôt, l'import est :
+A budget of 0 MAD is a valid preference.
+
+The recommendation engine uses this information to
+evaluate the affordability of academic programs.
+
+## Questionnaire Interface
+
+The web questionnaire provides:
+
+- English-language questions.
+- Predefined answer choices.
+- Numeric input fields for examination grades.
+- Automatic subject coefficients.
+- Dynamic follow-up questions.
+- Saved answers.
+- Answer correction controls.
+- Profile confirmation.
+- Automatic navigation to the Student Profile page
+  after confirmation.
+
+## Answer Review and Correction
+
+All submitted answers are available in the Saved Answers
+section.
+
+To modify an answer:
+
+1. Open the Questionnaire page.
+2. Select Reopen for Corrections if the session is
+   already confirmed.
+3. Find the relevant answer under Saved Answers.
+4. Select Correct.
+5. Modify the answer.
+6. Save the correction.
+7. Complete any new dependent questions.
+8. Confirm the updated profile.
+
+Dependent answers are removed when necessary.
+
+For example:
+
+- Changing the baccalaureate stream updates academic
+  questions.
+- Changing interests updates dependent interest questions.
+- Changing mobility preferences updates additional
+  city questions.
+
+## Student Profile
+
+After questionnaire confirmation, the application
+automatically displays the Student Profile page.
+
+The profile presents answers in organized sections:
+
+- Baccalaureate information.
+- Regional examination subjects.
+- National examination subjects.
+- Interests, skills and career objective.
+- Study preferences.
+
+The Student Profile page is read-only.
+
+Students must return to the questionnaire to modify
+their answers.
+
+## Profile Data Structure
+
+The questionnaire generates a structured profile
+containing the following fields:
+
+| Field | Description |
+|---|---|
+| `bac` | Baccalaureate stream |
+| `code_bac` | Standardized baccalaureate code |
+| `examen_national` | National examination grade |
+| `examen_regional` | Regional examination grade |
+| `notes` | Individual subject grades |
+| `exam_results` | Examination grades and coefficients |
+| `coefficients_auto` | Automatic coefficient mode |
+| `ville_souhaitee` | Preferred city |
+| `mobilite` | Relocation preference |
+| `autres_villes` | Additional preferred cities |
+| `interets` | Academic interests |
+| `precision_interets` | Additional interest information |
+| `categories_interets` | Standardized interest codes |
+| `competences_declarees` | Declared skills |
+| `categories_competences` | Standardized skill codes |
+| `objectif` | Professional objective |
+| `code_metier` | Standardized career code |
+| `type_etablissement` | Institution preference |
+| `budget_annuel_max` | Maximum annual tuition budget |
+| `confirme` | Profile confirmation status |
+
+Internal field names are preserved in French to maintain
+compatibility with existing backend and recommendation
+modules.
+
+The web interface displays them in English.
+
+## Example Student Profile
+
+```json
+{
+  "bac": "Sciences mathématiques A",
+  "code_bac": "sciences_mathematiques_a",
+  "examen_national": 16.08,
+  "examen_regional": 16.60,
+  "notes": {
+    "mathematiques": 17,
+    "physique_chimie": 16,
+    "sciences_vie_terre": 15,
+    "philosophie": 12
+  },
+  "exam_results": {
+    "national:mathematiques": {
+      "grade": 17,
+      "coefficient": 9
+    },
+    "national:physique_chimie": {
+      "grade": 16,
+      "coefficient": 7
+    }
+  },
+  "coefficients_auto": true,
+  "ville_souhaitee": "Marrakech",
+  "mobilite": "oui",
+  "autres_villes": "Casablanca, Rabat",
+  "categories_interets": [
+    "informatique",
+    "data_ia"
+  ],
+  "categories_competences": [
+    "programmation",
+    "analyse"
+  ],
+  "code_metier": "analyste_donnees",
+  "type_etablissement": "public",
+  "budget_annuel_max": 0,
+  "confirme": true
+}
+```
+
+This is an illustrative profile containing fictitious
+student information.
+
+## Questionnaire Session Management
+
+The questionnaire module provides a synchronous
+integration function:
+
+```python
+from ai.chatbot.questionnaire import traiter_questionnaire
+```
+
+### Available Actions
+
+| Action | Description |
+|---|---|
+| `start` | Initializes a new questionnaire |
+| `answer` | Submits an answer to the current question |
+| `correct` | Modifies an existing answer |
+| `confirm` | Confirms the completed questionnaire |
+| `reopen` | Reopens a confirmed questionnaire for correction |
+
+### Session Status
+
+| Status | Description |
+|---|---|
+| `in_progress` | Questionnaire is being completed or corrected |
+| `completed` | Questionnaire has been confirmed |
+
+A completed questionnaire must be reopened before its
+answers can be modified.
+
+## Integration Example
+
+Run Python from the repository root.
 
 ```python
 from ai.chatbot.questionnaire import traiter_questionnaire
 
-resultat = traiter_questionnaire(None, "start")
-etat = resultat["etat"]
-resultat = traiter_questionnaire(
-    etat, "answer", {"question_code": "bac", "answer_text": " Sciences "}
-)
-# La prochaine question réelle est ville_souhaitee, pas mobilite.
-```
-
-`traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=False, matieres=None, enrichir_profil=False, codes_interets=None, codes_competences=None, codes_metiers=None)` est une fonction publique
-**synchrone** : appel direct, sans `await`. Elle réutilise `traiter_reponse`
-et `corriger_reponse`. Aucun accès à une base, aucune sauvegarde, aucun
-`input`/`print` ne sont effectués. Par défaut, aucun appel LLM n'est effectué ;
-l'enrichissement optionnel décrit ci-dessous utilise Gemini. Le terminal conserve son
-fonctionnement actuel et n'utilise pas cet adaptateur.
-
-### Mode optionnel budget et type d'établissement
-
-Le mode `inclure_budget_type` est **désactivé par défaut**. Avec `True`,
-l'adaptateur demande `budget_annuel_max`, puis `type_etablissement`, après
-`competences_declarees` et avant la confirmation. Les notes utilisent le
-paramètre indépendant `matieres` décrit ci-dessous ; les catégories ne sont
-pas ajoutées à ce parcours.
-
-P2 doit conserver le même réglage à chaque appel d'une même session :
-`start`, `answer`, `correct`, `confirm` et `reopen`. Ce réglage est géré par
-l'appelant ; il n'est pas stocké dans `etat` et la structure de retour reste
-inchangée. Exemple depuis la racine du dépôt :
-
-```python
-from ai.chatbot.questionnaire import traiter_questionnaire
-
-mode_budget_type = True  # Réglage conservé pour toute la session côté P2.
-resultat = traiter_questionnaire(
-    None, "start", inclure_budget_type=mode_budget_type,
-)
-resultat = traiter_questionnaire(
-    resultat["etat"], "answer",
-    {"question_code": "bac", "answer_text": "Sciences mathématiques"},
-    inclure_budget_type=mode_budget_type,
-)
-# Continuer avec les codes de resultat["next_question"], dans l'ordre.
-# Garder inclure_budget_type=mode_budget_type pour tous les appels suivants.
-```
-
-La saisie et la correction réutilisent les validateurs existants : budget
-annuel de scolarité en DH positif ou nul (hors inscription, logement et
-transport), type `public`, `privé`/`prive` ou sans préférence. Une réponse vide
-donne `None` (`null` en JSON), `0` reste un nombre et `privé` devient `prive`.
-Le texte original est conservé dans `answer_text` ; la valeur validée est
-recalculée dans `answer_value` et le profil, sans faire confiance à celle
-envoyée par le client. Une erreur préserve l'état initial.
-
-Après les deux réponses, la session reste `in_progress` et non confirmée
-jusqu'à `confirm`. Une ancienne session `completed` sans ces réponses reste
-lisible et confirmée, même avec le mode activé. Après `reopen` avec ce mode,
-les deux questions sont proposées et une nouvelle confirmation est nécessaire.
-
-### Notes facultatives par matière pour P2
-
-Le paramètre optionnel `matieres` reçoit une liste ordonnée de codes textuels
-uniques et non vides. Sans liste (`None` ou `[]`), le parcours reste inchangé.
-P2 doit fournir **la même liste, dans le même ordre, à chaque appel de la
-session**, y compris pour `correct`, `confirm` et `reopen`. La liste n'est pas
-stockée dans l'état. Les vrais codes restent à valider avec P4/P5.
-
-```python
-matieres_session = ["matiere_fictive_a", "matiere_fictive_b"]  # Exemple de test.
-resultat = traiter_questionnaire(None, "start", matieres=matieres_session)
-# À chaque appel suivant, garder matieres=matieres_session.
-# Après les autres questions, next_question proposera note:matiere_fictive_a,
-# puis note:matiere_fictive_b.
-```
-
-Convention de code stable : `note:<code_matiere>`, par exemple
-`note:mathematiques` pour le code matière `mathematiques`. Ce code identifie
-la réponse dans `etat.answers`, `next_question` et `answers_to_save`. Le texte
-officiel de la question est construit par le module, jamais fourni par le client.
-Ces questions arrivent après le parcours existant, donc après le budget et
-le type si leur mode est activé, et avant la confirmation.
-
-`answer` respecte l'ordre des matières ; `correct` exige une question déjà
-traitée. Les deux actions utilisent `valider_note()` : nombre fini entre
-0 et 20 inclus, virgule ou point décimal. `answer_text` conserve exactement
-la saisie ; `answer_value` contient le nombre validé, ou `None` pour une
-réponse vide. Une valeur structurée envoyée par le client est ignorée.
-
-Une réponse vide, y compris par correction pour effacer une note, conserve
-l'entrée de réponse avec `answer_value: null` : la question reste traitée.
-Elle omet la matière de `profile.notes`. Il s'agit d'une réponse actualisée
-dans `answers_to_save`, pas d'une suppression dans `answer_codes_to_delete`.
-Le profil regroupe uniquement les notes renseignées, par exemple
-`"notes": {"mathematiques": 0.0}` ; si aucune note n'est renseignée,
-`"notes": null`. Les clés `note:...` ne sont pas ajoutées au profil.
-
-La dernière réponse ne confirme pas le profil : `confirm` reste nécessaire.
-Une session confirmée se relit avec la même liste. Une ancienne session
-confirmée sans aucune réponse de note reste confirmée ; après `reopen`,
-les matières fournies deviennent des questions à traiter.
-
-### Enrichissement optionnel à la confirmation pour P2
-
-Le paramètre `enrichir_profil=False` conserve le comportement actuel.
-P2 peut activer explicitement les extractions lors de `confirm` en fournissant
-les listes de codes autorisés (exemple avec des codes fictifs) :
-
-```python
-resultat = traiter_questionnaire(
-    etat, "confirm",
-    inclure_budget_type=True,  # Garder le réglage choisi pour cette session.
-    matieres=matieres_session,  # Garder la liste choisie pour cette session.
-    enrichir_profil=True,
-    codes_interets=["interet_fictif"],
-    codes_competences=["competence_fictive"],
-    codes_metiers=["metier_fictif"],
-)
-```
-
-Seule une confirmation valide déclenche les extractions : au maximum un appel
-par champ, sans nouvelle question ni relance. L'appel reste synchrone et peut
-attendre Gemini. La configuration et les dépendances Gemini existantes sont
-nécessaires pour obtenir ces propositions.
-
-Le profil confirmé reçoit `categories_interets` (liste de codes ou `null`),
-`categories_competences` (liste de codes ou `null`) et `code_metier` (un code
-ou `null`), avec les mêmes types que dans le terminal. Les listes autorisées
-sont vérifiées par les fonctions d'extraction Python existantes. Une liste
-absente, une réponse vide, une extraction incertaine ou un échec laisse le
-champ concerné à `null`, sans empêcher la confirmation ni les autres extractions.
-
-Le calcul utilise les derniers `answer_text` : intérêts et précision actuelle,
-compétences déclarées et objectif. Les originaux dans `etat.answers` restent
-intacts. Après `reopen`, correction et nouvelle confirmation activée, les
-trois champs sont recalculés ; aucune ancienne proposition n'est réutilisée.
-Les réponses corrigées suivent toujours les règles de validation habituelles.
-
-Ces champs enrichissent uniquement l'instantané `profile` renvoyé par cette
-confirmation. Ils ne sont pas ajoutés à `etat.answers` ni à `answers_to_save`.
-P2 doit persister le profil enrichi s'il souhaite le relire : une action
-ultérieure ne recharge pas ces propositions et une seconde action `confirm`
-sur une session déjà `completed` reste refusée, sans appel Gemini.
-
-### Entrées
-
-#### Série Sciences mathématiques A/B
-
-Le terminal et l'adaptateur ajoutent `code_bac` au profil :
-`sciences_mathematiques_a`, `sciences_mathematiques_b` ou `null` (draft-1).
-La réponse initiale reste dans `bac`, avec son texte original lorsqu'elle
-est renseignée ; une réponse vide conserve la convention `null`.
-Dans l'état P2, `answers.bac.answer_text` conserve toujours la saisie exacte,
-et `answer_value` conserve la série normalisée, pas le code A/B.
-
-Une mention A/B explicite suffit. Pour « Sciences mathématiques » sans
-précision, `next_question` propose `precision_bac` immédiatement après `bac`,
-avant la ville. Répondre via `answer` avec A, B, un libellé explicite,
-« je ne sais pas » ou une chaîne vide. Une précision traitée mais inconnue
-reste dans `answers` avec `answer_value: null` et n'est pas redemandée.
-Une saisie ambiguë à cette question est refusée sans changer l'état.
-
-Une modification du bac supprime l'ancienne `precision_bac`, signalée dans
-`answer_codes_to_delete`, et recalcule `code_bac`. Si la nouvelle série reste
-générale, une nouvelle précision est nécessaire. Le terminal reprend aussi
-ce parcours depuis son menu de correction du bac. Aucun appel Gemini n'est
-nécessaire. Aucun autre code de série n'est déduit.
-
-Les anciennes sessions `completed` sans précision restent lisibles et
-confirmées, avec `code_bac: null` pour une série générale. Après `reopen`,
-la précision manquante est demandée avant une nouvelle confirmation.
-
-`answers` est un **dictionnaire indexé par question_code**, conformément au
-contrat P2. `reponse` est un dictionnaire pour `answer` et `correct`.
-
-- `etat` : `None` pour démarrer, sinon dictionnaire contenant `status`
-  (`in_progress` ou `completed`), `expected_question_code` (code ou `None`)
-  et `answers` (dictionnaire, vide au démarrage).
-- Chaque clé de `answers` doit correspondre au `question_code` de son entrée.
-  Chaque entrée contient `question_code`, `question_text`,
-  `answer_text` original et éventuellement `answer_value`.
-- `reponse` accepte `question_code`, `question_text`, `answer_text` et
-  `answer_value` facultatif, par exemple :
-  `{"question_code": "bac", "question_text": "Quelle est ta série de bac ?", "answer_text": "Sciences mathématiques", "answer_value": null}`
-  (notation JSON). `question_text` peut être omis : il est toujours recalculé.
-  Pour les autres actions, laisser `reponse=None`.
-
-Le texte original est conservé exactement. Les valeurs sont recalculées depuis
-`answer_text` avec la validation commune, y compris pour les réponses de l'état.
-Les `answer_value`, textes de questions et `expected_question_code` reçus ne
-font pas autorité. Les états réussis contiennent les textes de questions et
-valeurs recalculés ; les champs supplémentaires ne sont pas retransmis.
-Les codes inconnus, clés incohérentes avec `question_code`, réponses stockées
-invalides, statuts inconnus
-et autres villes incompatibles avec la mobilité sont refusés.
-
-L'état représente un instantané, pas un historique vérifiable. Il peut avoir
-des questions manquantes après correction ; la prochaine question est toujours
-recalculée depuis les réponses présentes. Une nouvelle action `answer` doit
-respecter cet ordre. Le backend devra fournir un état de confiance et gérer
-la persistance ainsi que les accès à l'entretien.
-
-Une entrée absente signifie « non traité ». Une entrée présente avec
-`answer_text` vide ou composé d'espaces est traitée et sa valeur normalisée
-est `None`, sauf pour la mobilité qui exige une valeur autorisée. Ne pas
-préremplir le dictionnaire avec des entrées vides pour les questions non traitées.
-
-### Actions
-
-| Action | Comportement |
-| --- | --- |
-| `start` | Initialise depuis `None` ou un état `in_progress` sans réponses. Refuse de réinitialiser un entretien contenant des réponses ou déjà terminé. |
-| `answer` | Répond uniquement à la question réellement attendue, dans un entretien `in_progress`. La dernière réponse laisse ce statut et ne confirme rien. |
-| `correct` | Corrige une question déjà traitée via `corriger_reponse`, dans un entretien `in_progress`. Transmet les suppressions dépendantes et recalcule la prochaine question. |
-| `confirm` | Réussit seulement en `in_progress` lorsque toutes les questions applicables sont traitées. Passe à `completed` et confirme le profil. |
-| `reopen` | Réussit seulement depuis `completed`. Conserve les réponses, revient à `in_progress` et retire la confirmation. |
-
-Après `completed`, `answer` et `correct` sont refusés avant `reopen`.
-Un second `confirm` et un `reopen` en cours d'entretien sont également refusés.
-
-### Sortie commune à toutes les actions
-
-| Champ | Contenu |
-| --- | --- |
-| `etat` | Nouvel état canonique en cas de succès ; copie profonde exacte de l'état initial en cas d'erreur. |
-| `next_question` | Question recalculée (`question_code`, `question_text`) ou `None`. |
-| `answers_to_save` | Liste contenant seulement la réponse acceptée par `answer` ou `correct`, avec texte original, texte de question canonique et valeur normalisée. Vide pour les autres actions. Ce sont des données à persister par l'appelant, pas une sauvegarde effectuée. |
-| `answer_codes_to_delete` | Codes effectivement supprimés après correction ; liste vide sinon. |
-| `profile` | Instantané de `creer_profil()` enrichi des valeurs normalisées et de `confirme`. Inclut les trois champs préparés décrits ci-dessus, actuellement à `null`. |
-| `profile_confirmed` | Confirmation actuelle : `True` pour un état `completed` valide, `False` sinon. |
-| `errors` | Liste de messages, vide en cas de succès. |
-
-Toute erreur conserve l'état initial, sans réponse à sauvegarder ni suppression
-et sans confirmation nouvelle. Si un entretien était déjà confirmé et que
-l'action est refusée, sa confirmation reste `True`. Pour un état d'entrée
-malformé, le profil est seulement une projection des réponses lisibles et
-valides, non confirmée : vérifier `errors` avant d'exploiter le résultat.
-Les objets d'entrée, y compris leurs éléments imbriqués, ne sont jamais modifiés.
-Les objets retournés n'en partagent pas les structures mutables.
-
-### Trois retours JSON complets
-
-Exemples générés depuis la fonction avec des données fictives. Les réponses
-vides sont volontaires et restent distinctes des réponses absentes.
-
-#### confirm réussi
-
-```json
-{
-  "etat": {
-    "status": "completed",
-    "expected_question_code": null,
-    "answers": {
-      "bac": {
-        "question_code": "bac",
-        "question_text": "Quelle est ta série de bac ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "ville_souhaitee": {
-        "question_code": "ville_souhaitee",
-        "question_text": "Dans quelle ville souhaites-tu étudier ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "interets": {
-        "question_code": "interets",
-        "question_text": "Quelles matières ou activités aimes-tu ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "precision_interets": {
-        "question_code": "precision_interets",
-        "question_text": "Peux-tu donner un exemple d'activité que tu aimes ? Tu peux passer avec Entrée. ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "mobilite": {
-        "question_code": "mobilite",
-        "question_text": "Acceptes-tu d'étudier dans une autre ville ? (oui / non / je ne sais pas) ",
-        "answer_text": "non",
-        "answer_value": "non"
-      },
-      "objectif": {
-        "question_code": "objectif",
-        "question_text": "Quel métier ou domaine aimerais-tu explorer ? Tu peux répondre « je ne sais pas ». ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "competences_declarees": {
-        "question_code": "competences_declarees",
-        "question_text": "Dans quelles activités te sens-tu à l'aise ? Par exemple : analyser, créer, communiquer, aider, résoudre des problèmes. Tu peux passer avec Entrée. ",
-        "answer_text": "",
-        "answer_value": null
-      }
-    }
-  },
-  "next_question": null,
-  "answers_to_save": [],
-  "answer_codes_to_delete": [],
-  "profile": {
-    "notes": null,
-    "budget_annuel_max": null,
-    "type_etablissement": null,
-    "bac": null,
-    "ville_souhaitee": null,
-    "interets": null,
-    "precision_interets": null,
-    "mobilite": "non",
-    "autres_villes": null,
-    "objectif": null,
-    "competences_declarees": null,
-    "confirme": true
-  },
-  "profile_confirmed": true,
-  "errors": []
+options = {
+    "inclure_budget_type": True,
+    "inclure_examens": True,
+    "epreuves_par_filiere": True,
+    "coefficients_auto": True,
 }
-```
 
-#### reopen réussi
+result = traiter_questionnaire(
+    None,
+    "start",
+    **options,
+)
 
-```json
-{
-  "etat": {
-    "status": "in_progress",
-    "expected_question_code": null,
-    "answers": {
-      "bac": {
+state = result["etat"]
+
+result = traiter_questionnaire(
+    state,
+    "answer",
+    {
         "question_code": "bac",
-        "question_text": "Quelle est ta série de bac ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "ville_souhaitee": {
-        "question_code": "ville_souhaitee",
-        "question_text": "Dans quelle ville souhaites-tu étudier ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "interets": {
-        "question_code": "interets",
-        "question_text": "Quelles matières ou activités aimes-tu ? ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "precision_interets": {
-        "question_code": "precision_interets",
-        "question_text": "Peux-tu donner un exemple d'activité que tu aimes ? Tu peux passer avec Entrée. ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "mobilite": {
-        "question_code": "mobilite",
-        "question_text": "Acceptes-tu d'étudier dans une autre ville ? (oui / non / je ne sais pas) ",
-        "answer_text": "non",
-        "answer_value": "non"
-      },
-      "objectif": {
-        "question_code": "objectif",
-        "question_text": "Quel métier ou domaine aimerais-tu explorer ? Tu peux répondre « je ne sais pas ». ",
-        "answer_text": "",
-        "answer_value": null
-      },
-      "competences_declarees": {
-        "question_code": "competences_declarees",
-        "question_text": "Dans quelles activités te sens-tu à l'aise ? Par exemple : analyser, créer, communiquer, aider, résoudre des problèmes. Tu peux passer avec Entrée. ",
-        "answer_text": "",
-        "answer_value": null
-      }
-    }
-  },
-  "next_question": null,
-  "answers_to_save": [],
-  "answer_codes_to_delete": [],
-  "profile": {
-    "notes": null,
-    "budget_annuel_max": null,
-    "type_etablissement": null,
-    "bac": null,
-    "ville_souhaitee": null,
-    "interets": null,
-    "precision_interets": null,
-    "mobilite": "non",
-    "autres_villes": null,
-    "objectif": null,
-    "competences_declarees": null,
-    "confirme": false
-  },
-  "profile_confirmed": false,
-  "errors": []
-}
+        "answer_text": "Sciences mathématiques A"
+    },
+    **options,
+)
+
+print(result["next_question"])
 ```
 
-#### Erreur de validation : la ville est attendue
+The same configuration options must be maintained
+throughout the session.
 
-```json
-{
-  "etat": {
-    "status": "in_progress",
-    "expected_question_code": "ville_souhaitee",
-    "answers": {
-      "bac": {
-        "question_code": "bac",
-        "question_text": "Quelle est ta série de bac ?",
-        "answer_text": "Sciences mathématiques",
-        "answer_value": null
-      }
-    }
-  },
-  "next_question": {
-    "question_code": "ville_souhaitee",
-    "question_text": "Dans quelle ville souhaites-tu étudier ? "
-  },
-  "answers_to_save": [],
-  "answer_codes_to_delete": [],
-  "profile": {
-    "notes": null,
-    "budget_annuel_max": null,
-    "type_etablissement": null,
-    "bac": "Sciences mathématiques",
-    "ville_souhaitee": null,
-    "interets": null,
-    "precision_interets": null,
-    "mobilite": null,
-    "autres_villes": null,
-    "objectif": null,
-    "competences_declarees": null,
-    "confirme": false
-  },
-  "profile_confirmed": false,
-  "errors": [
-    "Le code ne correspond pas à la question attendue."
-  ]
-}
+The questionnaire adapter does not directly manage
+database persistence.
+
+## Response Structure
+
+The synchronous adapter returns:
+
+| Field | Description |
+|---|---|
+| `etat` | Updated questionnaire state |
+| `next_question` | Next applicable question |
+| `answers_to_save` | Answers to persist |
+| `answer_codes_to_delete` | Dependent answers to remove |
+| `profile` | Structured student profile |
+| `profile_confirmed` | Current confirmation status |
+| `errors` | Validation errors |
+
+When all applicable questions are answered,
+`next_question` becomes `None`.
+
+Explicit confirmation is required before using the
+profile for personalized recommendations.
+
+## Backend Integration
+
+The questionnaire is integrated with the FastAPI backend.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/sessions` | Create a questionnaire session |
+| GET | `/sessions` | List student sessions |
+| GET | `/sessions/{session_id}` | Retrieve session information |
+| POST | `/sessions/{session_id}/actions` | Submit questionnaire actions |
+| GET | `/sessions/{session_id}/state` | Retrieve questionnaire state |
+| GET | `/sessions/{session_id}/answers` | Retrieve saved answers |
+
+The backend handles:
+
+- User authentication.
+- Session ownership.
+- Answer persistence.
+- Profile validation.
+- Questionnaire confirmation.
+- Session state management.
+
+## Recommendation Engine Integration
+
+Once the questionnaire is confirmed, the structured
+student profile is passed to the P5 recommendation engine.
+
+The recommendation engine uses:
+
+- Baccalaureate stream.
+- National and regional grades.
+- Individual subject grades.
+- Academic interests.
+- Skills.
+- Career objective.
+- Preferred cities.
+- Mobility preferences.
+- Institution preferences.
+- Annual tuition budget.
+
+The engine generates suitable academic recommendations
+from the P4 catalogue.
+
+## AI-Assisted Classification
+
+The questionnaire supports optional Gemini integration
+for interpreting and classifying student information.
+
+Gemini modules can assist with:
+
+- Interest classification.
+- Skill classification.
+- Career objective classification.
+- Mobility interpretation.
+
+The extracted information is mapped to standardized
+catalogue vocabulary.
+
+The structured questionnaire remains usable without
+Gemini when students select standardized answer choices.
+
+## Catalogue Vocabulary
+
+The questionnaire uses standardized categories from
+the P4 academic catalogue.
+
+Main vocabulary file:
+
+```text
+Pathfinder_P4_Livraison/Pathfinder_P4/data/vocabulary.json
 ```
+
+The vocabulary ensures consistency between:
+
+- P2 — Questionnaire.
+- P3 — Backend.
+- P4 — Academic Catalogue.
+- P5 — Recommendation Engine.
+
+## Terminal Usage
+
+The original terminal questionnaire remains available
+for development and testing.
+
+From the repository root:
+
+```powershell
+python ai/chatbot/chatbot.py
+```
+
+The terminal version is a development tool and does not
+provide the complete web application experience.
+
+Optional external vocabulary:
+
+```powershell
+python ai/chatbot/chatbot.py --vocabulaire "path/to/vocabulary.json"
+```
+
+A confirmed terminal questionnaire is saved locally in
+`profil_test.json`.
+
+This file is excluded from Git to avoid publishing
+student test data.
+
+## Testing
+
+Run all questionnaire tests from the repository root:
+
+```powershell
+python -B -m unittest discover -s ai/chatbot -p "test*.py" -v
+```
+
+The tests cover:
+
+- Questionnaire initialization.
+- Question sequencing.
+- Baccalaureate recognition.
+- Dynamic academic questions.
+- Grade validation.
+- Automatic examination coefficients.
+- Budget validation.
+- Institution preferences.
+- Interest classification.
+- Skill classification.
+- Career objective classification.
+- Mobility preferences.
+- Answer correction.
+- Profile confirmation.
+- Session reopening.
+- Invalid input handling.
+
+Use fictitious student information when running tests.
+
+## Limitations
+
+The questionnaire is an academic orientation tool.
+
+Examination subjects, coefficients and admission
+requirements may change according to Moroccan education
+regulations.
+
+Academic reference data should be periodically reviewed
+and updated.
+
+The questionnaire provides information for personalized
+recommendations but does not guarantee admission to
+any higher education institution.
+
+---
+
+**PathFinder AI — Helping students find their path.**
