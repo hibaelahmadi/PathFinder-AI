@@ -5,10 +5,16 @@ export type P4Program = {
     description: string | null
     degree_type: string | null
     duration_months: number | null
+    duration_note?: string
+    documented_academic_year?: string
     duration_scope: string | null
     entry_route: string | null
     direct_post_bac: boolean
     annual_cost: number | null
+    annual_tuition_range?: [number, number]
+    tuition_academic_year?: string
+    admission_details?: string
+    published_access_verified?: boolean
     annual_cost_currency: string | null
     accepted_bac_types: string[] | null
     required_subjects: string[] | null
@@ -158,6 +164,7 @@ export type EvidencePassage = {
     retrieval_score: number
     retrieval_method: string
     admission_verified: false
+    supporting_sources?: { title: string | null; url: string; publisher: string | null }[]
 }
 
 export type EvidenceResponse = {

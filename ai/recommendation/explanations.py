@@ -13,8 +13,7 @@ def generate_explanations(student, program):
 
         if common:
             explanations.append(
-                f"Tes intérêts en {', '.join(sorted(common))} "
-                "correspondent à cette formation."
+                f"Your interests match this program: {', '.join(sorted(common))}."
             )
 
     # Points forts scolaires, uniquement avec des notes connues.
@@ -30,8 +29,7 @@ def generate_explanations(student, program):
 
     if strengths:
         explanations.append(
-            f"Tes bons résultats en {', '.join(strengths)} "
-            "constituent un point fort."
+            f"Your strong grades support this choice: {', '.join(strengths)}."
         )
 
     # Compétences communes.
@@ -43,8 +41,7 @@ def generate_explanations(student, program):
 
         if common:
             explanations.append(
-                f"Tes compétences en {', '.join(sorted(common))} "
-                "sont pertinentes pour cette formation."
+                f"Your relevant skills include: {', '.join(sorted(common))}."
             )
 
     # Objectif professionnel.
@@ -53,7 +50,7 @@ def generate_explanations(student, program):
 
     if goal and goal in career_paths:
         explanations.append(
-            f"Cette formation est cohérente avec ton objectif : {goal}."
+            f"This program aligns with your career goal: {goal}."
         )
 
     # Préférence d'établissement.
@@ -64,13 +61,12 @@ def generate_explanations(student, program):
         and preferred_type == program.get("type")
     ):
         explanations.append(
-            "Le type d'établissement correspond à ta préférence."
+            "The institution type matches your preference."
         )
 
     if not explanations:
         explanations.append(
-            "Les informations disponibles ne permettent pas "
-            "de justifier une correspondance positive avec ton profil."
+            "The available information does not establish a positive match."
         )
 
     return explanations

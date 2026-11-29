@@ -1,37 +1,35 @@
 import { useEffect, useState } from 'react'
+import { englishProgram } from '../../utils/catalogueEnglish'
 import { useAuth } from '../../contexts/AuthContext'
 import { ApiError } from '../../services/http'
-import { getMyProfile } from '../../services/profileService'
+import type { ComponentProps } from 'react'
 import { getSessionRecommendations } from '../../services/recommendationService'
 import { getSessions } from '../../services/sessionService'
 import type { AppPage } from '../../types/navigation'
-import type { StudentProfileRead } from '../../types/profile'
 import type { Session } from '../../types/questionnaire'
 import type { SessionRecommendations } from '../../types/recommendation'
 import {
-    computeProfileCompletion,
     formatDateTime,
     formatMad,
 } from '../../utils/formatters'
 import { EmptyCard, LoadingCard, StatusBanner, VerificationBadge } from '../common/StateFeedback'
-import ProfileSummary from '../profile/ProfileSummary'
+import ProfilePage from '../profile/ProfilePage'
 
 type DashboardProps = {
     onNavigate: (page: AppPage) => void
     onSignIn: () => void
     onOpenProgram: (programId: string) => void
-    profileRefreshKey: number
+    profileProps: ComponentProps<typeof ProfilePage>
 }
 
 function Dashboard({
     onNavigate,
     onSignIn,
     onOpenProgram,
-    profileRefreshKey,
+    profileProps,
 }: DashboardProps) {
     const { user, token, isAdmin } = useAuth()
 
-    const [profile, setProfile] = useState<StudentProfileRead | null>(null)
     const [sessions, setSessions] = useState<Session[]>([])
     const [recPreview, setRecPreview] = useState<SessionRecommendations | null>(null)
     const [isLoading, setIsLoading] = useState(Boolean(token))
@@ -44,28 +42,10 @@ function Dashboard({
 
         const controller = new AbortController()
 
-        Promise.allSettled([
-            getMyProfile(token, controller.signal),
-            getSessions(token, 0, 20, controller.signal),
-        ])
-            .then(async ([profileRes, sessionsRes]) => {
-                if (controller.signal.aborted) {
-                    return
-                }
+        getSessions(token, 0, 20, controller.signal)
+            .then(async list => {
+                if (controller.signal.aborted) return
                 setError(null)
-
-                if (profileRes.status === 'fulfilled') {
-                    setProfile(profileRes.value)
-                } else {
-                    const reason = profileRes.reason
-                    if (reason instanceof ApiError && reason.status !== 404) {
-                        setError(reason.message)
-                    }
-                    setProfile(null)
-                }
-
-                if (sessionsRes.status === 'fulfilled') {
-                    const list = sessionsRes.value
                     setSessions(list)
 
                     const confirmed = [...list]
@@ -88,12 +68,9 @@ function Dashboard({
                     } else {
                         setRecPreview(null)
                     }
-                } else {
-                    const reason = sessionsRes.reason
-                    if (reason instanceof ApiError) {
-                        setError((prev) => prev ?? reason.message)
-                    }
-                }
+            })
+            .catch(reason => {
+                if (!controller.signal.aborted && reason instanceof ApiError) setError(reason.message)
             })
             .finally(() => {
                 if (!controller.signal.aborted) {
@@ -102,9 +79,8 @@ function Dashboard({
             })
 
         return () => controller.abort()
-    }, [token, profileRefreshKey])
+    }, [token])
 
-    const activeProfile = token ? profile : null
     const activeSessions = token ? sessions : []
     const activeRecPreview = token ? recPreview : null
     const activeError = token ? error : null
@@ -113,7 +89,6 @@ function Dashboard({
     const confirmedSession = [...activeSessions]
         .reverse()
         .find((s) => s.status === 'completed' && s.profile_confirmed)
-    const completion = computeProfileCompletion(activeProfile)
 
     const nextAction = !user
         ? {
@@ -141,14 +116,7 @@ function Dashboard({
                       buttonLabel: 'Resume questionnaire',
                       action: () => onNavigate('questionnaire'),
                   }
-                : completion < 50
-                    ? {
-                          title: 'Complete your saved student profile',
-                          description: `Your student profile is ${completion}% complete. Add your subject grades and goals for your permanent record.`,
-                          buttonLabel: 'Edit profile',
-                          action: () => onNavigate('profile'),
-                      }
-                    : {
+                : {
                           title: 'Explore your recommendations and official evidence',
                           description:
                               'Review your matched programs, compare options side by side, and verify official sources.',
@@ -189,12 +157,7 @@ function Dashboard({
 
             {activeError && <StatusBanner tone="error" message={activeError} />}
 
-            <ProfileSummary
-                profile={activeProfile}
-                isAuthenticated={Boolean(user)}
-                isLoading={isLoading}
-                onEdit={() => (user ? onNavigate('profile') : onSignIn())}
-            />
+            {user && <ProfilePage {...profileProps} />}
 
             {isLoading ? (
                 <LoadingCard label="Loading your orientation progress..." />
@@ -302,8 +265,8 @@ function Dashboard({
                             />
                         ) : activeRecPreview.recommendations.length === 0 ? (
                             <EmptyCard
-                                title="0 direct city matches"
-                                description={`Location-to-verify candidates: ${activeRecPreview.location_to_verify_total}. Open Recommendations to inspect all details.`}
+                                title="No verified matches"
+                                description="The catalogue needs verified admission and tuition data before eligible programs can be recommended."
                             />
                         ) : (
                             <div className="mini-rec-list">
@@ -311,7 +274,7 @@ function Dashboard({
                                     <article key={rec.program_id} className="mini-rec-card">
                                         <div className="mini-rec-top">
                                             <div>
-                                                <h4>{rec.program}</h4>
+                                                <h4>{englishProgram(rec.program_id, rec.program)}</h4>
                                                 <p className="muted-text">
                                                     {rec.institution_name ?? rec.institution_id}
                                                     {rec.city ? ` · ${rec.city}` : ''}

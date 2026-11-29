@@ -37,14 +37,16 @@ class TestEngine(unittest.TestCase):
     def test_ranking_score_and_explanations(self):
         results = recommend(self.student, self.programs)
 
-        self.assertEqual(len(results), 2)
+        self.assertEqual(len(results), 1)
         self.assertEqual(
             results[0]["program"],
             "Formation informatique"
         )
         self.assertEqual(results[0]["score"], 95.0)
-        self.assertEqual(results[1]["score"], 0.0)
         self.assertEqual(len(results[0]["explanations"]), 5)
+
+    def test_unscored_programs_are_excluded(self):
+        self.assertEqual(recommend({}, self.programs), [])
 
     def test_top_n(self):
         results = recommend(self.student, self.programs, top_n=1)

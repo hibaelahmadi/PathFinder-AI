@@ -1345,9 +1345,9 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 100,
+              "maximum": 2000,
               "minimum": 1,
-              "default": 5,
+              "default": 2000,
               "title": "Top N"
             }
           }
@@ -2241,7 +2241,7 @@
           "password": {
             "type": "string",
             "maxLength": 128,
-            "minLength": 15,
+            "minLength": 8,
             "format": "password",
             "title": "Password",
             "writeOnly": true
@@ -2838,7 +2838,7 @@
           "password": {
             "type": "string",
             "maxLength": 128,
-            "minLength": 15,
+            "minLength": 8,
             "format": "password",
             "title": "Password",
             "writeOnly": true

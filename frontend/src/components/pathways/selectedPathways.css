@@ -1,0 +1,18 @@
+.selected-pathways .panel-heading { gap: 1rem; }
+.pathway-flow { margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.pathway-node { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px; text-align: center; display: flex; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
+.pathway-node small, .pathway-branch-heading small, .pathway-target small { display: block; line-height: 1.45; font-size: .82rem; font-weight: 400; }
+.pathway-root, .pathway-goal { background: #e5f3ee; border-color: #91c9b7; color: #075b48; }
+.pathway-root { min-width: 210px; }
+.pathway-arrow { text-align: center; font-size: 25px; line-height: 1.1; color: #13785f; font-weight: 600; }
+.pathway-branches { width: 100%; display: grid; grid-template-columns: repeat(var(--branch-count), minmax(0, 1fr)); gap: 14px; position: relative; padding-top: 19px; }
+.pathway-branches::before { content: ''; position: absolute; top: 0; left: calc(50% / var(--branch-count)); right: calc(50% / var(--branch-count)); border-top: 2px solid #91c9b7; }
+.pathway-branch { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; position: relative; background: var(--surface); }
+.pathway-branch::before { content: ''; position: absolute; height: 19px; left: 50%; top: -20px; border-left: 2px solid #91c9b7; }
+.pathway-branch-heading { background: #13785f; color: white; padding: 13px; border-radius: 10px; text-align: center; display: flex; flex-direction: column; gap: 5px; }
+.pathway-step { display: flex; flex-direction: column; gap: 8px; }
+.pathway-unconfirmed { background: #fff7e5; color: #895016; border-color: #e7ca87; }
+.pathway-branch > button { margin-top: auto; }
+.pathway-target { padding: 14px 18px; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; text-align: center; background: #f1f7f5; color: #075b48; }
+@media (max-width: 950px) { .pathway-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; } .pathway-branches::before, .pathway-branch::before { display: none; } }
+@media (max-width: 550px) { .pathway-branches { grid-template-columns: 1fr; } }

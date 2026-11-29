@@ -29,8 +29,8 @@ function AuthForm({ onClose, initialMode = 'login' }: AuthFormProps) {
             setError('Please enter your email address.')
             return
         }
-        if (password.length < 15 || password.length > 128) {
-            setError('Password must be between 15 and 128 characters.')
+        if (password.length < 8 || password.length > 128) {
+            setError('Password must be between 8 and 128 characters.')
             return
         }
 
@@ -95,16 +95,16 @@ function AuthForm({ onClose, initialMode = 'login' }: AuthFormProps) {
                     type="password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="15 to 128 characters"
+                    placeholder="At least 8 characters"
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    minLength={15}
+                    minLength={8}
                     maxLength={128}
                     required
                 />
                 <span className="field-hint">
                     {mode === 'register'
-                        ? 'New accounts are created as student accounts (15–128 characters required).'
-                        : 'Minimum 15 characters.'}
+                        ? 'New accounts are created as student accounts (8-128 characters required).'
+                        : 'Minimum 8 characters.'}
                 </span>
 
                 {error && <p className="auth-error" role="alert">{error}</p>}

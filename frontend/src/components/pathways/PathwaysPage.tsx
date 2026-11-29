@@ -32,14 +32,10 @@ type PathwaysTab = 'pathways' | 'programs' | 'careers'
 
 type PathwaysPageProps = {
     onOpenProgram: (programId: string) => void
-    onAddToCompare: (programId: string) => void
-    selectedCompareIds: string[]
 }
 
 export function PathwaysPage({
     onOpenProgram,
-    onAddToCompare,
-    selectedCompareIds,
 }: PathwaysPageProps) {
     const [activeTab, setActiveTab] = useState<PathwaysTab>('pathways')
     const [pathways, setPathways] = useState<P4Pathway[]>([])
@@ -253,17 +249,17 @@ export function PathwaysPage({
                                                 <span className="badge badge-neutral">
                                                     {formatCodeLabel(pathway.status)}
                                                 </span>
-                                                <h3>{pathway.title}</h3>
+                                                <h3>{englishCatalogueText(pathway.title)}</h3>
                                             </div>
                                             <ol className="pathway-steps">
                                                 {pathway.steps.map((step, idx) => (
                                                     <li key={`${pathway.pathway_id}-step-${idx}`}>
-                                                        {step}
+                                                        {englishCatalogueText(step)}
                                                     </li>
                                                 ))}
                                             </ol>
                                             {pathway.notes && (
-                                                <p className="muted-text">{pathway.notes}</p>
+                                                <p className="muted-text">{englishCatalogueText(pathway.notes)}</p>
                                             )}
                                             <div className="pathway-sources">
                                                 {pathway.source_ids.map((srcId) => {
@@ -390,9 +386,6 @@ export function PathwaysPage({
                                     <div className="cards-grid">
                                         {careerFilteredPrograms.map((program) => {
                                             const inst = institutionsById[program.institution_id]
-                                            const isInCompare = selectedCompareIds.includes(
-                                                program.program_id,
-                                            )
                                             return (
                                                 <article
                                                     key={program.program_id}
@@ -403,7 +396,7 @@ export function PathwaysPage({
                                                             <span className="eyebrow">
                                                                 {program.program_id}
                                                             </span>
-                                                            <h4>{program.name}</h4>
+                                                            <h4>{englishProgram(program.program_id, program.name)}</h4>
                                                             <p className="muted-text">
                                                                 {inst?.name ?? program.institution_id}
                                                                 {inst?.city ? ` · ${inst.city}` : ''}
@@ -445,17 +438,6 @@ export function PathwaysPage({
                                                         >
                                                             Inspect card
                                                         </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn-secondary btn-sm"
-                                                            onClick={() =>
-                                                                onAddToCompare(program.program_id)
-                                                            }
-                                                        >
-                                                            {isInCompare
-                                                                ? 'In comparison'
-                                                                : 'Compare'}
-                                                        </button>
                                                     </div>
                                                 </article>
                                             )
@@ -496,3 +478,4 @@ export function PathwaysPage({
 }
 
 export default PathwaysPage
+import { englishCatalogueText, englishProgram } from '../../utils/catalogueEnglish'

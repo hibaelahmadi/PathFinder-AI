@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 from pydantic import ValidationError
 from pathfinder_p4.catalog import load
 
+from ai.chatbot.questionnaire import completer_interets
 from ai.recommendation.adapters import adapt_p4_program, adapt_student_profile
-from ai.recommendation.engine import recommend_grouped
+from ai.recommendation.engine import recommend
 
 from app.api.sessions import find_owned_session
 from app.core.security import get_current_user
@@ -29,7 +30,7 @@ def get_session_recommendations(
     session_id: Annotated[int, Path(ge=1, le=2147483647)],
     db: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(get_current_user)],
-    top_n: Annotated[int, Query(ge=1, le=100)] = 5,
+    top_n: Annotated[int, Query(ge=1, le=2000)] = 2000,
 ):
     session = find_owned_session(db, session_id, user.id)
     if (
@@ -41,12 +42,8 @@ def get_session_recommendations(
         raise HTTPException(status_code=409, detail="Confirm the questionnaire first")
 
     try:
-        programs = json.loads(
-            (DATA / "programs_exploration.json").read_text(encoding="utf-8")
-        )
-        institutions = json.loads(
-            (DATA / "institutions.json").read_text(encoding="utf-8")
-        )
+        programs = load("programs_exploration")
+        institutions = load("institutions")
     except (OSError, ValueError) as error:
         raise HTTPException(
             status_code=503, detail="Exploration catalogue unavailable"
@@ -59,8 +56,11 @@ def get_session_recommendations(
     ]
     programs_by_id = {program["id"]: program for program in adapted}
     try:
+        categories = load("vocabulary")["categories"]
+        saved_profile = dict(session.profile)
+        completer_interets(saved_profile, categories["interests"])
         profile = RecommendationProfile.model_validate(
-            session.profile, context={"categories": load("vocabulary")["categories"]}
+            saved_profile, context={"categories": categories}
         )
     except ValidationError as error:
         raise HTTPException(
@@ -68,15 +68,12 @@ def get_session_recommendations(
         ) from error
     student = adapt_student_profile(profile.model_dump())
     # Request all retained candidates to preserve totals before API pagination.
-    grouped = recommend_grouped(student, adapted, top_n=max(1, len(adapted)))
+    ranked = recommend(student, adapted, top_n=max(1, len(adapted)), verified_only=True, include_unverified=True)
     recommendations = [
         {**programs_by_id[result["program_id"]], **result}
-        for result in grouped["recommendations"]
+        for result in ranked
     ]
-    location_to_verify = [
-        {**programs_by_id[result["program_id"]], **result}
-        for result in grouped["location_to_verify"]
-    ]
+    location_to_verify = []
 
     return {
         "session_id": session_id,

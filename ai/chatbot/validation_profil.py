@@ -45,6 +45,9 @@ def valider_type_etablissement(texte):
 
     texte = texte.strip().lower()
     valeurs = {
+        "private": "prive",
+        "both (public and private)": None,
+        "no preference": None,
         "public": "public",
         "privé": "prive",
         "prive": "prive",

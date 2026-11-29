@@ -3578,19 +3578,13 @@
     "accepted_bac_types": null,
     "required_subjects": null,
     "interests": [
-      "informatique",
       "lettres_langues"
     ],
     "skills": [
-      "raisonnement_logique",
-      "programmation",
       "expression_ecrite",
       "communication"
     ],
-    "career_paths": [
-      "developpeur_logiciel",
-      "administrateur_reseaux"
-    ],
+    "career_paths": null,
     "matching_status": "editorial_provisoire",
     "curriculum_summary": "Rédaction, reportage, stratégies de communication et production de supports.",
     "options": null,

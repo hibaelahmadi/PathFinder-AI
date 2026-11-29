@@ -48,7 +48,13 @@ def adapt_student_profile(profile):
         "career_goal": profile.get("code_metier"),
 
         # Données encore indisponibles : aucune valeur inventée.
-        "grades": profile.get("notes"),
+        "grades": {
+            **(profile.get("notes") or {}),
+            **{key: value for key, value in {
+                "examen_regional": profile.get("examen_regional"),
+                "examen_national": profile.get("examen_national"),
+            }.items() if value is not None},
+        } if profile.get("notes") or any(profile.get(key) is not None for key in ("examen_regional", "examen_national")) else None,
         "max_annual_budget": profile.get("budget_annuel_max"),
         "preferred_type": profile.get("type_etablissement"),
 
@@ -68,6 +74,11 @@ def adapt_p4_program(program, institution):
 
     sector = institution.get("sector")
     adapted["type"] = sector if sector in ("public", "prive") else None
+    # Explicit private designation in the institution registry, even if its
+    # broader legal classification is recorded as a partnership.
+    name = institution.get("name", "").casefold()
+    if adapted["type"] is None and ("privé" in name or "privée" in name):
+        adapted["type"] = "prive"
 
     adapted["institution_name"] = institution.get("name")
     adapted["city_status"] = institution.get("city_status")
@@ -81,7 +92,9 @@ def adapt_p4_program(program, institution):
     )
 
     adapted["city"] = (
-        None if uncertain_city else institution.get("city")
+        program.get("verified_city") or (None if uncertain_city else institution.get("city"))
     )
+    if institution.get("city_status") == "source" and not entity_type.startswith("reseau"):
+        adapted["reported_city"] = institution.get("city")
 
     return adapted

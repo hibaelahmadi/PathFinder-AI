@@ -110,19 +110,16 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
             <section className="panel">
                 <div className="panel-heading">
                     <div>
-                        <span className="eyebrow">POST /catalogue/evidence · TF-IDF + LSA Retrieval</span>
-                        <h2>Official Evidence Assistant</h2>
+                        <h2>Evidence Search</h2>
                         <p>
-                            Search indexed documentary passages from official Moroccan higher
-                            education registries. Retrieval scores indicate text relevance only — never
-                            compatibility or admission probability.
+                            Search admission requirements, academic programmes, tuition fees and degrees using our catalogue and supporting sources.
                         </p>
                     </div>
                 </div>
 
                 <StatusBanner
                     tone="warning"
-                    message="Evidence results reflect archived/indexed documentary records (admission_verified: false). Always confirm current-year admission dates on the official source link."
+                    message="Results include catalogue summaries and indexed documents. Always confirm current admission requirements with the linked official source."
                 />
 
                 <form className="evidence-form" onSubmit={handleSearch}>
@@ -132,7 +129,7 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             maxLength={2000}
-                            placeholder="e.g., ENSA Marrakech cycle préparatoire, CPGE Rabat, médecine..."
+                            placeholder="e.g., ENSA Marrakech admission requirements, artificial intelligence, medicine..."
                             aria-label="Evidence search query"
                             required
                         />
@@ -163,7 +160,7 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
                             >
                                 <option value="">Any sector</option>
                                 <option value="public">Public</option>
-                                <option value="private">Private</option>
+                                <option value="prive">Private</option>
                                 <option value="partenariat_ou_autre">Partnership / Other</option>
                             </select>
                         </label>
@@ -248,7 +245,6 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
                                     <div className="evidence-card-header">
                                         <div>
                                             <span className="eyebrow">
-                                                {passage.source_id ?? 'Official source'} ·{' '}
                                                 {passage.publisher ?? 'Publisher unspecified'}
                                             </span>
                                             <h3>
@@ -284,7 +280,11 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
                                         )}
                                     </div>
 
+                                    <p className="muted-text">{passage.content_kind === 'catalogue_summary' ? 'Catalogue summary — not a verbatim quotation' : 'Indexed documentary evidence'}</p>
                                     <p className="evidence-text">{passage.text}</p>
+                                    {passage.supporting_sources?.map((source, index) => (
+                                        <div key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title ?? 'Supporting source'}</a></div>
+                                    ))}
 
                                     <div className="evidence-footer">
                                         <span className="muted-text">
@@ -302,7 +302,7 @@ function ChatPanel({ onOpenProgram }: ChatPanelProps) {
                                                         onOpenProgram(passage.program_id!)
                                                     }
                                                 >
-                                                    Program card ({passage.program_id})
+                                                    View program card
                                                 </button>
                                             )}
                                             {passage.official_url && (
