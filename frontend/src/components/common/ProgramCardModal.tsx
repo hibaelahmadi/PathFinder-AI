@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { englishCatalogueText, englishProgram } from '../../utils/catalogueEnglish'
 import { getP4ProgramCard } from '../../services/catalogueService'
 import { ApiError } from '../../services/http'
 import type { P4ProgramCard } from '../../types/catalogue'
-import { formatCodeLabel, formatDuration } from '../../utils/formatters'
+import { formatCodeLabel, formatDuration, formatMad } from '../../utils/formatters'
 import { LoadingCard, StatusBanner, VerificationBadge } from './StateFeedback'
 
 type ProgramCardModalProps = {
@@ -77,9 +78,9 @@ export function ProgramCardModal({
             >
                 <div className="modal-header">
                     <div>
-                        <span className="eyebrow">Exploration Program Card · {programId}</span>
+                        <span className="eyebrow">Program details</span>
                         <h2 id="program-modal-title">
-                            {card ? card.name : 'Program details'}
+                            {card ? englishProgram(card.program_id, card.name) : 'Program details'}
                         </h2>
                     </div>
                     <button
@@ -125,37 +126,48 @@ export function ProgramCardModal({
                             </div>
                             <div>
                                 <dt>Degree / Cycle</dt>
-                                <dd>{card.degree_type ?? 'Not specified'}</dd>
+                                <dd>{englishCatalogueText(card.degree_type ?? 'Not specified')}</dd>
                             </div>
                             <div>
                                 <dt>Duration</dt>
-                                <dd>{formatDuration(card.duration_months)}</dd>
+                                <dd>{card.duration_note ?? formatDuration(card.duration_months)}</dd>
                             </div>
                             <div>
                                 <dt>Annual Cost</dt>
-                                <dd>{card.cost_label}</dd>
+                                <dd>{card.annual_tuition_range
+                                    ? `${card.annual_tuition_range[0].toLocaleString('en-US')}–${card.annual_tuition_range[1].toLocaleString('en-US')} MAD / year (published estimate)`
+                                    : formatMad(card.annual_cost)}
+                                    {card.tuition_academic_year ? ` (${card.tuition_academic_year})` : ''}</dd>
                             </div>
                             <div>
                                 <dt>Academic Year</dt>
-                                <dd>{card.academic_year ?? 'Not specified'}</dd>
+                                <dd>{card.academic_year ?? (card.documented_academic_year ? `${card.documented_academic_year} (teaching calendar)` : 'Year not published by the source')}</dd>
                             </div>
                             <div>
                                 <dt>Eligibility Status</dt>
-                                <dd>{formatCodeLabel(card.eligibility)}</dd>
+                                <dd>{card.published_access_verified ? 'Published entry requirements' : formatCodeLabel(card.eligibility)}</dd>
                             </div>
                         </dl>
+
+                        <div className="detail-block">
+                            <h3>Admission requirements</h3>
+                            <p>{card.admission_details ?? 'Admission criteria and fees have not yet been verified.'}</p>
+                            {card.accepted_bac_types && card.accepted_bac_types.length > 0 && (
+                                <p>Accepted baccalaureate streams: {card.accepted_bac_types.map(formatCodeLabel).join(', ')}</p>
+                            )}
+                        </div>
 
                         {card.description && (
                             <div className="detail-block">
                                 <h3>Description</h3>
-                                <p>{card.description}</p>
+                                <p>{englishCatalogueText(card.description)}</p>
                             </div>
                         )}
 
                         {card.options && (
                             <div className="detail-block">
                                 <h3>Options / Specializations</h3>
-                                <p>{card.options}</p>
+                                <p>{englishCatalogueText(card.options)}</p>
                             </div>
                         )}
 
@@ -195,7 +207,7 @@ export function ProgramCardModal({
                                 <h3>Verification Notices</h3>
                                 <ul>
                                     {card.warnings.map((warning) => (
-                                        <li key={warning}>{warning}</li>
+                                        <li key={warning}>{englishCatalogueText(warning)}</li>
                                     ))}
                                 </ul>
                             </div>
@@ -204,7 +216,7 @@ export function ProgramCardModal({
                         {card.notes && (
                             <div className="detail-block">
                                 <h3>Documentary Notes</h3>
-                                <p className="muted-text">{card.notes}</p>
+                                <p className="muted-text">{englishCatalogueText(card.notes)}</p>
                             </div>
                         )}
 
@@ -215,9 +227,9 @@ export function ProgramCardModal({
                                     <div>
                                         <strong>{source.title}</strong>
                                         <p className="muted-text">
-                                            {source.publisher ?? 'Official publisher'} ·{' '}
-                                            {source.academic_year ?? 'Year unspecified'}
-                                            {card.source_locator ? ` · ${card.source_locator}` : ''}
+                                            {source.publisher ?? 'Official publisher'}
+                                            {source.academic_year ? ` · ${source.academic_year}` : ''}
+                                            {source.source_id === card.source_id && card.source_locator ? ` · ${card.source_locator}` : ''}
                                             {source.checked_at ? ` · Checked ${source.checked_at}` : ''}
                                         </p>
                                     </div>

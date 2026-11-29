@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
+import './journey.css'
 
 import { useAuth } from './contexts/AuthContext'
 import { useQuestionnaire } from './hooks/useQuestionnaire'
@@ -17,7 +18,7 @@ import {
 import ComparePage from './components/compare/ComparePage'
 import Dashboard from './components/dashboard/Dashboard'
 import Header from './components/layout/Header'
-import PathwaysPage from './components/pathways/PathwaysPage'
+import PathwaysPage from './components/pathways/SelectedPathwaysPage'
 import ProfilePage from './components/profile/ProfilePage'
 import QuestionnairePanel from './components/questionnaire/QuestionnairePanel'
 import RecommendationsPage from './components/recommendations/RecommendationsPage'
@@ -31,6 +32,14 @@ const VALID_PAGES: AppPage[] = [
     'pathways',
     'assistant',
     'admin',
+]
+
+const JOURNEY: { page: AppPage; label: string; description: string }[] = [
+    { page: 'questionnaire', label: 'Questionnaire', description: 'Tell us about yourself and your ambitions.' },
+    { page: 'profile', label: 'Profile', description: 'Review your academic background and preferences.' },
+    { page: 'recommendations', label: 'Recommendations', description: 'Discover programmes that fit your profile.' },
+    { page: 'compare', label: 'Compare', description: 'Compare the programmes you shortlisted.' },
+    { page: 'pathways', label: 'Pathways', description: 'Visualise your route to your future career.' },
 ]
 
 function parsePageFromHash(): AppPage {
@@ -52,7 +61,16 @@ function App() {
     const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([])
     const [inspectedProgramId, setInspectedProgramId] = useState<string | null>(null)
     const [preferredSessionId, setPreferredSessionId] = useState<number | null>(null)
-    const [profileRefreshKey, setProfileRefreshKey] = useState(0)
+    useEffect(() => {
+        setSelectedCompareIds([])
+        setPreferredSessionId(null)
+        setInspectedProgramId(null)
+    }, [user?.id])
+    const profileProps = {
+        state: questionnaire.state, sessionId: questionnaire.activeSessionId,
+        loading: questionnaire.isLoadingSessions || questionnaire.isLoadingState,
+        error: questionnaire.error, onQuestionnaire: () => navigate('questionnaire'),
+    }
 
     const navigate = useCallback((page: AppPage) => {
         setCurrentPage(page)
@@ -103,7 +121,7 @@ function App() {
             }
             return [...prev, programId]
         })
-        navigate('compare')
+        // Keep the student on Recommendations while building a shortlist.
     }
 
     function renderMainContent() {
@@ -122,7 +140,7 @@ function App() {
                         onNavigate={navigate}
                         onSignIn={() => setIsAuthOpen(true)}
                         onOpenProgram={setInspectedProgramId}
-                        profileRefreshKey={profileRefreshKey}
+                        profileProps={profileProps}
                     />
                 )
 
@@ -156,12 +174,20 @@ function App() {
                         onStartNew={questionnaire.startNewSession}
                         onSubmit={questionnaire.submitAnswer}
                         onCorrect={questionnaire.correctAnswer}
-                        onConfirm={questionnaire.confirmSession}
+                        onConfirm={async () => {
+                            const sessionId = questionnaire.activeSessionId
+                            if (await questionnaire.confirmSession() && sessionId !== null) {
+                                setSelectedCompareIds([])
+                                setPreferredSessionId(sessionId)
+                                navigate('profile')
+                            }
+                        }}
                         onReopen={questionnaire.reopenSession}
                         onDismissNotice={questionnaire.clearNotice}
                         onViewRecommendations={(sessionId) => {
+                            if (preferredSessionId !== sessionId) setSelectedCompareIds([])
                             setPreferredSessionId(sessionId)
-                            navigate('recommendations')
+                            navigate('profile')
                         }}
                     />
                 )
@@ -170,7 +196,7 @@ function App() {
                 if (!user) {
                     return (
                         <ProtectedGate
-                            title="Sign in to view and edit your student profile"
+                            title="Sign in to view your student profile"
                             description="Store your Bac stream, subject grades, interests, skills, city, and budget."
                             onSignIn={() => setIsAuthOpen(true)}
                         />
@@ -178,7 +204,7 @@ function App() {
                 }
                 return (
                     <ProfilePage
-                        onProfileSaved={() => setProfileRefreshKey((count) => count + 1)}
+                        {...profileProps}
                     />
                 )
 
@@ -194,19 +220,29 @@ function App() {
                 }
                 return (
                     <RecommendationsPage
+                        selectedIds={selectedCompareIds}
+                        onSelectSession={(id) => {
+                            if (preferredSessionId !== id) setSelectedCompareIds([])
+                            setPreferredSessionId(id)
+                        }}
                         preferredSessionId={
                             preferredSessionId ?? questionnaire.activeSessionId
                         }
                         onOpenProgram={setInspectedProgramId}
-                        onAddToCompare={addToCompareAndOpen}
                         onGoToQuestionnaire={() => navigate('questionnaire')}
                     />
                 )
 
             case 'compare':
+                if (!user) {
+                    return <ProtectedGate title="Sign in to compare recommendations" description="Select programmes from your personalized recommendations." onSignIn={() => setIsAuthOpen(true)} />
+                }
                 return (
                     <ComparePage
                         selectedIds={selectedCompareIds}
+                        preferredSessionId={preferredSessionId ?? questionnaire.activeSessionId}
+                        onGoToRecommendations={() => navigate('recommendations')}
+                        onFilterSelection={setSelectedCompareIds}
                         onToggleProgram={toggleCompareProgram}
                         onClearSelection={() => setSelectedCompareIds([])}
                         onOpenProgram={setInspectedProgramId}
@@ -214,11 +250,15 @@ function App() {
                 )
 
             case 'pathways':
+                if (!user) {
+                    return <ProtectedGate title="Sign in to view your academic pathways" description="Select personalised recommendations to see the academic route to your career goal." onSignIn={() => setIsAuthOpen(true)} />
+                }
                 return (
                     <PathwaysPage
+                        selectedIds={selectedCompareIds}
+                        preferredSessionId={preferredSessionId ?? questionnaire.activeSessionId}
+                        onGoToRecommendations={() => navigate('recommendations')}
                         onOpenProgram={setInspectedProgramId}
-                        onAddToCompare={addToCompareAndOpen}
-                        selectedCompareIds={selectedCompareIds}
                     />
                 )
 
@@ -248,13 +288,19 @@ function App() {
         }
     }
 
+    const step = JOURNEY.findIndex(item => item.page === currentPage)
+    const next = JOURNEY[step + 1]
+    const profileReady = questionnaire.profileConfirmed && questionnaire.state?.status === 'completed'
+    const mayContinue = currentPage === 'profile' ? profileReady
+        : currentPage === 'recommendations' || currentPage === 'compare' || currentPage === 'pathways'
+            ? selectedCompareIds.length > 0 : true
+
     return (
         <div className="app-container">
             <Header
                 currentPage={currentPage}
                 onNavigate={navigate}
                 onSignIn={() => setIsAuthOpen(true)}
-                comparisonCount={selectedCompareIds.length}
             />
 
             {sessionExpiredMessage && (
@@ -276,7 +322,42 @@ function App() {
                 </div>
             )}
 
-            <main className="page-main">{renderMainContent()}</main>
+            <main className="page-main">
+                {user && step >= 0 && (
+                    <section className="journey-banner" aria-label="Your orientation journey">
+                        <div className="journey-heading">
+                            <div><span className="journey-kicker">YOUR ORIENTATION JOURNEY</span><h2>{JOURNEY[step].label}</h2><p>{JOURNEY[step].description}</p></div>
+                            <div className="journey-heading-actions">
+                                <span className="journey-step-count">Step {step + 1} of {JOURNEY.length}</span>
+                                {next && currentPage !== 'questionnaire' && mayContinue && (
+                                    <button type="button" className="journey-quick-next" onClick={() => navigate(next.page)}>Continue to {next.label}</button>
+                                )}
+                            </div>
+                        </div>
+                        <div className="journey-progress" role="progressbar" aria-label="Current journey step" aria-valuemin={1} aria-valuemax={JOURNEY.length} aria-valuenow={step + 1}><div style={{ width: `${(step + 1) / JOURNEY.length * 100}%` }} /></div>
+                        <nav className="journey-stages" aria-label="Orientation steps">
+                            {JOURNEY.map((item, index) => (
+                                <button key={item.page} type="button" className={`journey-stage ${index === step ? 'current' : index < step ? 'previous' : ''}`} aria-current={index === step ? 'step' : undefined} onClick={() => navigate(item.page)}>
+                                    <span className="journey-number">{index + 1}</span><span>{item.label}</span>
+                                </button>
+                            ))}
+                        </nav>
+                    </section>
+                )}
+                {renderMainContent()}
+                {user && step >= 0 && currentPage !== 'questionnaire' && (
+                    <section className="journey-next" aria-label="Continue your orientation">
+                        <div>
+                            <strong>{next ? `Next: ${next.label}` : 'Your orientation journey is complete'}</strong>
+                            <p>{!mayContinue ? (currentPage === 'profile' ? 'Confirm your questionnaire first.' : 'Select at least one recommendation to continue.') : next ? next.description : 'You can revisit your profile and explore your options at any time.'}</p>
+                        </div>
+                        <div className="journey-next-actions">
+                            <button type="button" className="btn-secondary" onClick={() => navigate(JOURNEY[step - 1].page)}>Back</button>
+                            <button type="button" className="btn-primary" disabled={!!next && !mayContinue} onClick={() => navigate(next?.page ?? 'dashboard')}>{next ? `Continue to ${next.label}` : 'Back to dashboard'}</button>
+                        </div>
+                    </section>
+                )}
+            </main>
 
             <footer className="app-footer">
                 <p>
@@ -310,7 +391,7 @@ function App() {
                 <ProgramCardModal
                     programId={inspectedProgramId}
                     onClose={() => setInspectedProgramId(null)}
-                    onCompare={addToCompareAndOpen}
+                    onCompare={currentPage === 'recommendations' || currentPage === 'compare' ? addToCompareAndOpen : undefined}
                 />
             )}
         </div>

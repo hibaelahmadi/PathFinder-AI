@@ -267,7 +267,7 @@ export function useQuestionnaire() {
 
     const confirmSession = useCallback(async () => {
         if (!token || activeSessionId === null) {
-            return
+            return false
         }
 
         setIsSubmitting(true)
@@ -283,6 +283,7 @@ export function useQuestionnaire() {
             )
             applyActionResponse(result, activeSessionId)
             setNotice('Profile confirmed. Recommendations are now unlocked for this session.')
+            return result.profile_confirmed && result.etat.status === 'completed'
         } catch (err) {
             if (err instanceof ApiError) {
                 setError(err.message)
@@ -290,6 +291,7 @@ export function useQuestionnaire() {
             } else {
                 setError('Unable to confirm questionnaire session.')
             }
+            return false
         } finally {
             setIsSubmitting(false)
         }

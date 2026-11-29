@@ -1,3 +1,4 @@
+import { choiceLabel, questionText } from '../../utils/questionnaireFields'
 import { useState, type FormEvent } from 'react'
 import type {
     JsonValue,
@@ -6,7 +7,7 @@ import type {
     QuestionnaireState,
     Session,
 } from '../../types/questionnaire'
-import { formatCodeLabel, formatDateTime } from '../../utils/formatters'
+import { formatDateTime } from '../../utils/formatters'
 import { EmptyCard, LoadingCard, StatusBanner } from '../common/StateFeedback'
 
 type QuestionnairePanelProps = {
@@ -35,36 +36,76 @@ type QuestionnairePanelProps = {
 }
 
 function getQuickChoices(questionCode: string): string[] {
+    if (questionCode === 'bac') {
+        return [
+            'Sciences mathématiques A',
+            'Sciences mathématiques B',
+            'Sciences physiques',
+            'Sciences de la vie et de la Terre',
+            'Sciences agronomiques',
+            'Sciences économiques',
+            'Sciences de gestion comptable',
+            'Sciences et technologies électriques',
+            'Sciences et technologies mécaniques',
+            'Lettres',
+            'Sciences humaines',
+            'Arts appliqués',
+            'Enseignement originel – Langue arabe',
+            'Enseignement originel – Sciences de la charia',
+            'Bac professionnel – Commerce',
+            'Bac professionnel – Comptabilité',
+            'Bac professionnel – Gestion administrative',
+            'Bac professionnel – Logistique',
+        ]
+    }
     if (questionCode === 'mobilite') {
-        return ['oui', 'non', 'je ne sais pas']
+        return ['Yes', 'No', 'Not sure']
     }
     if (questionCode === 'precision_bac') {
-        return ['A', 'B', 'je ne sais pas']
+        return ['A', 'B', 'Not sure']
     }
     if (questionCode === 'type_etablissement') {
-        return ['public', 'privé', 'sans préférence']
+        return ['Public', 'Private', 'Both (public and private)', 'No preference']
     }
+    if (questionCode === 'interets') return ["informatique", "data_ia", "mathematiques", "physique", "biologie", "sante", "ingenierie", "commerce_gestion", "economie_finance", "droit", "lettres_langues", "sciences_humaines", "arts_design", "education", "environnement", "tourisme_hotellerie", "agriculture"]
+    if (questionCode === 'competences_declarees') return ["analyse", "raisonnement_logique", "resolution_problemes", "programmation", "analyse_statistique", "recherche_documentaire", "experimentation_scientifique", "communication", "travail_equipe", "organisation", "creativite", "gestion_projet", "expression_ecrite", "langues_etrangeres"]
+    if (questionCode === 'objectif') return ["analyste_donnees", "developpeur_logiciel", "ingenieur_informatique", "analyste_cybersecurite", "administrateur_reseaux", "biologiste", "technicien_laboratoire", "chercheur_scientifique", "analyste_financier", "responsable_marketing", "chef_projet", "enseignant", "professionnel_sante", "ingenieur_industriel", "juriste", "designer_graphique"]
+    if (questionCode === 'ville_souhaitee' || questionCode === 'autres_villes') return ["Agadir", "Ait Melloul", "Al Hoceima", "Beni-Mellal", "Berkene", "Berrechid", "Bouskoura", "Béni Mellal", "Casablanca", "Dakhla", "EL Kelâa des Sraghna", "El Jadida", "Errachidia", "Es-Semara", "Essaouira", "Fquih Ben Salah", "Fès", "Guelmim", "Khouribga", "Khénifra", "Kssar El Kébir", "Kénitra", "Larache", "Laâyoune", "Marrakech", "Meknès", "Mohammadia", "Mohammedia", "Nador", "Ouarzazate", "Oujda", "Rabat", "Safi", "Salé", "Salé El Jadida", "Settat", "Sidi Bennour", "Sidi Yahya Zaer", "Tanger", "Taroudant", "Taza", "Tétouan"]
+    if (questionCode === 'precision_interets') return ['Building software', 'Solving mathematical problems', 'Laboratory work', 'Designing', 'Writing', 'Helping people', 'Working outdoors', 'Managing projects', 'Exploring other activities']
+    if (questionCode === 'budget_annuel_max') return ['0', '5000', '10000', '20000', '30000', '50000', '75000', '100000', '150000', '200000']
+    if (questionCode.startsWith('coeff:')) return Array.from({ length: 20 }, (_, i) => String(i + 1))
     return []
 }
 
-function formatProfileValue(value: JsonValue): string {
-    if (value === null || value === undefined || value === '') {
-        return 'Not specified'
+function isGrade(code: string) {
+    return code.startsWith('note:') || code === 'examen_national' || code === 'examen_regional'
+}
+
+function AnswerInput({ code, value, change, disabled }: {
+    code: string, value: string, change: (value: string) => void, disabled: boolean
+}) {
+    if (isGrade(code)) {
+        return <input aria-label="Grade out of 20" type="text" inputMode="decimal"
+            placeholder="e.g. 15.75"
+            required value={value} onChange={event => change(event.target.value)} disabled={disabled} />
     }
-    if (typeof value === 'boolean') {
-        return value ? 'Yes' : 'No'
+    const choices = getQuickChoices(code)
+    const multi = ['interets', 'competences_declarees', 'autres_villes'].includes(code)
+    const selected = multi ? value.split(', ').filter(Boolean) : [value].filter(Boolean)
+    if (['budget_annuel_max', 'ville_souhaitee', 'precision_interets'].includes(code)) {
+        return <><input aria-label="Your answer" list={code + '-suggestions'} value={value}
+            type={code === 'budget_annuel_max' ? 'number' : 'text'} min={0} step={1}
+            onChange={event => change(event.target.value)} disabled={disabled} />
+            <datalist id={code + '-suggestions'}>{choices.map(choice => <option key={choice} value={choice} />)}</datalist></>
     }
-    if (Array.isArray(value)) {
-        return value.length > 0 ? value.map(String).join(', ') : 'None'
-    }
-    if (typeof value === 'object') {
-        const entries = Object.entries(value)
-        if (entries.length === 0) {
-            return 'None'
-        }
-        return entries.map(([k, v]) => `${formatCodeLabel(k)}: ${v}`).join(' · ')
-    }
-    return String(value)
+    return <select aria-label="Your answer" multiple={multi} required={code === 'bac' || code.startsWith('coeff:')} disabled={disabled}
+        value={multi ? selected : value} onChange={event => change(
+            Array.from(event.target.selectedOptions, option => option.value).join(', ')
+        )}>
+        {!multi && <option value="">Select an option</option>}
+        {Array.from(new Set([...choices, ...selected])).map(choice =>
+            <option key={choice} value={choice}>{choiceLabel(choice)}</option>)}
+    </select>
 }
 
 function QuestionnairePanel({
@@ -118,7 +159,7 @@ function QuestionnairePanel({
         }
     }
 
-    const quickChoices = question ? getQuickChoices(question.question_code) : []
+
 
     return (
         <div className="workspace-stack">
@@ -238,36 +279,9 @@ function QuestionnairePanel({
                                     <div className="question-code-badge">
                                         Question: <code>{question.question_code}</code>
                                     </div>
-                                    <h3>{question.question_text}</h3>
+                                    <h3>{questionText(question.question_code, question.question_text)}</h3>
 
-                                    {quickChoices.length > 0 && (
-                                        <div className="quick-choices" role="group" aria-label="Suggested options">
-                                            {quickChoices.map((choice) => (
-                                                <button
-                                                    key={choice}
-                                                    type="button"
-                                                    className={
-                                                        answer.trim().toLowerCase() === choice.toLowerCase()
-                                                            ? 'chip chip-selected'
-                                                            : 'chip'
-                                                    }
-                                                    onClick={() => onAnswerChange(choice)}
-                                                >
-                                                    {choice}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    <label htmlFor="question-answer">Your answer</label>
-                                    <input
-                                        id="question-answer"
-                                        type="text"
-                                        value={answer}
-                                        onChange={(event) => onAnswerChange(event.target.value)}
-                                        placeholder="Type your response (or leave blank to skip if optional)"
-                                        disabled={isSubmitting}
-                                    />
+                                    <AnswerInput code={question.question_code} value={answer} change={onAnswerChange} disabled={isSubmitting} />
 
                                     <div className="form-actions">
                                         <button
@@ -280,7 +294,7 @@ function QuestionnairePanel({
                                         <button
                                             type="button"
                                             className="btn-secondary"
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || isGrade(question.question_code) || question.question_code.startsWith('coeff:') || question.question_code === 'bac'}
                                             onClick={() => onSubmit('')}
                                         >
                                             Skip / Send blank
@@ -293,8 +307,8 @@ function QuestionnairePanel({
                                 <div className="question-card confirm-card">
                                     <h3>All applicable questions are answered</h3>
                                     <p>
-                                        Review your extracted profile snapshot and saved answers.
-                                        Confirming locks this snapshot so you can generate recommendations.
+                                        Review your saved answers before confirming your profile
+                                        and generating recommendations.
                                     </p>
                                     <div className="form-actions">
                                         <button
@@ -305,7 +319,7 @@ function QuestionnairePanel({
                                         >
                                             {isSubmitting
                                                 ? 'Confirming...'
-                                                : 'Confirm profile & unlock recommendations'}
+                                                : 'Confirm and continue to profile'}
                                         </button>
                                     </div>
                                 </div>
@@ -325,7 +339,7 @@ function QuestionnairePanel({
                                             className="btn-primary"
                                             onClick={() => onViewRecommendations(activeSessionId)}
                                         >
-                                            View recommendations
+                                            View profile
                                         </button>
                                         <button
                                             type="button"
@@ -339,19 +353,6 @@ function QuestionnairePanel({
                                 </div>
                             )}
 
-                            {profile && (
-                                <div className="profile-snapshot-box">
-                                    <h4>Session Profile Snapshot</h4>
-                                    <dl className="snapshot-grid">
-                                        {Object.entries(profile).map(([key, value]) => (
-                                            <div key={key}>
-                                                <dt>{formatCodeLabel(key)}</dt>
-                                                <dd>{formatProfileValue(value)}</dd>
-                                            </div>
-                                        ))}
-                                    </dl>
-                                </div>
-                            )}
                         </div>
 
                         <aside className="questionnaire-sidebar">
@@ -368,7 +369,7 @@ function QuestionnairePanel({
                                             <li key={item.question_code} className="saved-answer-item">
                                                 <div className="saved-answer-header">
                                                     <code>{item.question_code}</code>
-                                                    {state?.status === 'in_progress' && !isEditing && (
+                                                    {state?.status === 'in_progress' && !isEditing && !(profile?.coefficients_auto && item.question_code.startsWith('coeff:')) && (
                                                         <button
                                                             type="button"
                                                             className="btn-link"
@@ -381,11 +382,11 @@ function QuestionnairePanel({
                                                         </button>
                                                     )}
                                                 </div>
-                                                <p className="saved-question-text">{item.question_text}</p>
+                                                <p className="saved-question-text">{questionText(item.question_code, item.question_text)}</p>
                                                 {!isEditing ? (
                                                     <p className="saved-answer-value">
                                                         {item.answer_text.trim()
-                                                            ? item.answer_text
+                                                            ? choiceLabel(item.answer_text)
                                                             : '(Skipped / blank)'}
                                                     </p>
                                                 ) : (
@@ -393,15 +394,7 @@ function QuestionnairePanel({
                                                         className="inline-edit-form"
                                                         onSubmit={handleSaveCorrection}
                                                     >
-                                                        <input
-                                                            type="text"
-                                                            value={editText}
-                                                            onChange={(event) =>
-                                                                setEditText(event.target.value)
-                                                            }
-                                                            aria-label={`Correct answer for ${item.question_code}`}
-                                                            disabled={isSubmitting}
-                                                        />
+                                                        <AnswerInput code={item.question_code} value={editText} change={setEditText} disabled={isSubmitting} />
                                                         <div className="inline-edit-actions">
                                                             <button
                                                                 type="submit"

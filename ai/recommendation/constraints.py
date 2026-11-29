@@ -1,5 +1,13 @@
 
 # PathFinder AI - Orientation Constraints
+import unicodedata
+
+
+def normalize_city(value):
+    normalized = "".join(c for c in unicodedata.normalize("NFKD", (value or "").strip().casefold())
+                         if not unicodedata.combining(c))
+    normalized = " ".join(normalized.replace("-", " ").split())
+    return {"casa": "casablanca", "mohammadia": "mohammedia"}.get(normalized, normalized)
 
 
 def check_constraints(student, program):
@@ -40,7 +48,7 @@ def check_constraints(student, program):
     can_relocate = student.get("can_relocate")
 
     if preferred_city and program_city:
-        if preferred_city != program_city:
+        if normalize_city(preferred_city) != normalize_city(program_city):
             if can_relocate is False:
                 feasibility = "not_feasible"
                 reasons.append(

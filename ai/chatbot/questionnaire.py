@@ -1,11 +1,26 @@
 from copy import deepcopy
 
 if __package__:
+    from .exam_subjects import PAPERS, LEGACY_PAPERS, exam_questions, exam_coefficients
     from .serie_bac import reconnaitre_sciences_mathematiques
     from .validation_profil import valider_budget_annuel, valider_type_etablissement, valider_note
 else:
+    from exam_subjects import PAPERS, LEGACY_PAPERS, exam_questions, exam_coefficients
     from serie_bac import reconnaitre_sciences_mathematiques
     from validation_profil import valider_budget_annuel, valider_type_etablissement, valider_note
+
+
+def completer_interets(profil, codes_autorises):
+    """Reconnaît une réponse exacte quand aucun code structuré n'est disponible."""
+    if profil.get("categories_interets") or not codes_autorises:
+        return
+    texte = profil.get("interets_texte_original") or profil.get("interets")
+    if isinstance(texte, str):
+        code = texte.strip().casefold().replace(" ", "_")
+        if code == "it":
+            code = "informatique"
+        if code in codes_autorises:
+            profil["categories_interets"] = [code]
 
 
 def choisir_question_interets(interets):
@@ -36,6 +51,8 @@ QUESTIONS = {
         "Cette réponse est facultative : appuie sur Entrée pour passer. "
         "0 est une vraie note et ne signifie pas une réponse vide. "
     ),
+    "examen_national": "What was your national exam grade out of 20?",
+    "examen_regional": "What was your regional exam grade out of 20?",
     "budget_annuel_max": (
         "Quel est ton budget annuel maximal en DH pour les frais de scolarité "
         "annuels uniquement, hors frais d'inscription, logement et transport ? "
@@ -87,7 +104,26 @@ def creer_profil():
         "competences_declarees": None,
         "confirme": False,
     }
+SERIES_BAC = {
+    "sciences physiques": "sciences_physiques",
+    "sciences de la vie et de la terre": "sciences_vie_terre",
+    "sciences agronomiques": "sciences_agronomiques",
+    "sciences économiques": "sciences_economiques",
+    "sciences de gestion comptable": "sciences_gestion_comptable",
+    "sciences et technologies électriques": "sciences_technologies_electriques",
+    "sciences et technologies mécaniques": "sciences_technologies_mecaniques",
+    "lettres": "lettres",
+    "sciences humaines": "sciences_humaines",
+    "arts appliqués": "arts_appliques",
+    "enseignement originel – langue arabe": "enseignement_originel",
+    "enseignement originel – sciences de la charia": "enseignement_originel",
+}
+
+
 def calculer_code_bac(reponses):
+    bac = (reponses.get("bac") or "").strip().casefold()
+    if bac in SERIES_BAC:
+        return SERIES_BAC[bac]
     reconnaissance = reconnaitre_sciences_mathematiques(reponses.get("bac") or "")
     lettre = reconnaissance["code"]
     if reconnaissance["clarification_needed"]:
@@ -142,7 +178,7 @@ def _valider_reponse(question_code, answer_text):
 
     if question_code == "precision_bac":
         valeur = answer_text.strip().casefold()
-        if valeur in ("", "je ne sais pas"):
+        if valeur in ("", "je ne sais pas", "not sure"):
             return None, []
         if valeur in ("a", "b"):
             return valeur.upper(), []
@@ -152,7 +188,7 @@ def _valider_reponse(question_code, answer_text):
         return None, ["Écris A, B, je ne sais pas ou laisse la réponse vide."]
     valeur = answer_text.strip()
     if question_code == "mobilite":
-        valeur = valeur.lower()
+        valeur = {"yes": "oui", "no": "non", "not sure": "je ne sais pas"}.get(valeur.lower(), valeur.lower())
         if valeur not in ("oui", "non", "je ne sais pas"):
             return None, ["Écris oui, non ou je ne sais pas."]
     else:
@@ -257,7 +293,7 @@ def _enrichir_profil(profil, answers, codes_interets, codes_competences, codes_m
             pass
 
 
-def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=False, matieres=None,
+def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=False, matieres=None, inclure_examens=False, epreuves_par_filiere=False, coefficients_auto=False,
                          enrichir_profil=False, codes_interets=None,
                          codes_competences=None, codes_metiers=None):
     """Adapte synchroniquement le questionnaire à un état échangeable en JSON.
@@ -286,13 +322,38 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
             errors.append("matieres doit être une liste ordonnée de codes textuels uniques non vides.")
         else:
             notes_questions = {f"note:{matiere}": matiere for matiere in matieres}
+    if epreuves_par_filiere:
+        # All valid keys are needed to read stored answers before deriving the active stream.
+        notes_questions = {
+            f"{kind}:{stage}:{subject}": subject
+            for papers in (PAPERS if coefficients_auto else LEGACY_PAPERS).values()
+            for stage, subjects in zip(("regional", "national"), papers)
+            for subject in subjects for kind in ("note", "coeff")
+        }
+
+    def academic_questions():
+        if epreuves_par_filiere:
+            return exam_questions(valeurs.get("bac"), calculer_code_bac(valeurs), automatic=coefficients_auto)
+        return notes_questions
+
     codes = set(QUESTIONS) | {"precision_interets"} | set(notes_questions)
     validations = {
         "budget_annuel_max": valider_budget_annuel,
         "type_etablissement": valider_type_etablissement,
     }
 
+    if inclure_examens:
+        validations.update(examen_national=valider_note, examen_regional=valider_note)
+        codes.update(("examen_national", "examen_regional"))
+
     def valider(code, texte):
+        if code.startswith("coeff:"):
+            if not isinstance(texte, str) or texte not in {str(n) for n in range(1, 21)}:
+                return None, ["Select a coefficient between 1 and 20."]
+            return int(texte), []
+        if epreuves_par_filiere and (code in notes_questions or code in ("examen_regional", "examen_national")):
+            if not isinstance(texte, str) or not texte.strip():
+                return None, ["Enter your grade out of 20."]
         if code in notes_questions:
             retour = valider_note(texte)
             return retour["value"], retour["errors"]
@@ -311,13 +372,19 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
         ancien_budget = status == "completed" and not any(c in valeurs for c in validations)
         if inclure_budget_type and not ancien_budget:
             for code in validations:
+                if status == "completed" and code in ("examen_national", "examen_regional"):
+                    continue
                 if code not in valeurs:
                     return {"question_code": code, "question_text": QUESTIONS[code]}
         anciennes_notes = status == "completed" and not any(c in valeurs for c in notes_questions)
         if not anciennes_notes:
-            for code, matiere in notes_questions.items():
+            for code, matiere in academic_questions().items():
+                if coefficients_auto and code.startswith("coeff:"):
+                    continue
+                if status == "completed" and code in ("examen_national", "examen_regional"):
+                    continue
                 if code not in valeurs:
-                    return {"question_code": code, "question_text": texte_note(matiere)}
+                    return {"question_code": code, "question_text": texte_question(code)}
         return None
 
     def texte_note(matiere):
@@ -360,6 +427,10 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
             errors.append("Un entretien completed doit avoir traité toutes les questions.")
 
     def texte_question(code):
+        if epreuves_par_filiere and code in notes_questions:
+            kind, stage, subject = code.split(":")
+            field = "grade out of 20" if kind == "note" else "coefficient"
+            return f"What is your {stage} exam {field} for {subject.replace('_', ' ')}?"
         if code in notes_questions:
             return texte_note(notes_questions[code])
         if code == "precision_interets":
@@ -377,9 +448,16 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
         profil = creer_profil()
         profil.update({code: valeur for code, valeur in valeurs.items() if code not in notes_questions})
         profil["notes"] = {
-            matiere: valeurs[code] for code, matiere in notes_questions.items()
-            if code in valeurs and valeurs[code] is not None
+            matiere: valeurs[code] for code, matiere in academic_questions().items()
+            if code.startswith("note:") and code in valeurs and valeurs[code] is not None
+            and (not epreuves_par_filiere or matiere in (matieres or []))
         } or None
+        if epreuves_par_filiere:
+            profil["coefficients_auto"] = coefficients_auto
+            profil["exam_results"] = {
+                code.removeprefix("note:"): {"grade": valeurs[code], "coefficient": valeurs.get(code.replace("note:", "coeff:", 1))}
+                for code in academic_questions() if code.startswith("note:") and code in valeurs
+            }
         for entree in entrees:
             if entree["question_code"] == "bac" and valeurs.get("bac") is not None:
                 profil["bac"] = entree["answer_text"]
@@ -387,6 +465,18 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
         profil["confirme"] = confirme
         if enrichir_profil and action == "confirm" and confirme and not erreurs:
             _enrichir_profil(profil, entrees, codes_interets, codes_competences, codes_metiers)
+        if epreuves_par_filiere:
+            for field, target, allowed in (
+                ("interets", "categories_interets", codes_interets),
+                ("competences_declarees", "categories_competences", codes_competences),
+            ):
+                selections = (valeurs.get(field) or "").split(", ")
+                if selections and all(value in (allowed or []) for value in selections):
+                    profil[target] = selections
+            if valeurs.get("objectif") in (codes_metiers or []):
+                profil["code_metier"] = valeurs["objectif"]
+        if confirme and not erreurs:
+            completer_interets(profil, codes_interets)
         nouvel_etat = initial if erreurs else {
             "status": status,
             "expected_question_code": suivante["question_code"] if suivante else None,
@@ -427,6 +517,8 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
     code = reponse.get("question_code")
     if not isinstance(code, str):
         return resultat(["question_code doit être une chaîne de caractères."])
+    if coefficients_auto and code.startswith("coeff:"):
+        return resultat(["Coefficients are assigned automatically."])
     if code in validations or code in notes_questions:
         erreurs = []
         if code in validations and not inclure_budget_type:
@@ -445,10 +537,25 @@ def traiter_questionnaire(etat, action, reponse=None, *, inclure_budget_type=Fal
         traitement = fonction(valeurs, code, reponse.get("answer_text"))
     if traitement["errors"]:
         return resultat(traitement["errors"])
+    previous = valeurs
     valeurs = traitement["reponses"]
     supprimees = traitement.get("answer_codes_to_delete", [])
+    if epreuves_par_filiere and action == "correct" and code in ("bac", "precision_bac") and previous.get(code) != valeurs.get(code):
+        for key in list(valeurs):
+            if key in notes_questions or key in ("examen_regional", "examen_national"):
+                supprimees.append(key)
+                del valeurs[key]
     entrees = [entree for entree in entrees
                if entree["question_code"] not in supprimees + [code]]
     entree = {"question_code": code, "answer_text": reponse["answer_text"]}
     entrees.append(entree)
-    return resultat([], [canoniser(entree)], supprimees)
+    sauvegardes = [canoniser(entree)]
+    if coefficients_auto and code.startswith("note:"):
+        coeff_code = code.replace("note:", "coeff:", 1)
+        coefficient = exam_coefficients(valeurs.get("bac"), calculer_code_bac(valeurs))[coeff_code]
+        valeurs[coeff_code] = coefficient
+        entrees = [item for item in entrees if item["question_code"] != coeff_code]
+        coeff_answer = {"question_code": coeff_code, "answer_text": str(coefficient)}
+        entrees.append(coeff_answer)
+        sauvegardes.append(canoniser(coeff_answer))
+    return resultat([], sauvegardes, supprimees)

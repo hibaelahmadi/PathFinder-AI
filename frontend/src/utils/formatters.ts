@@ -1,10 +1,13 @@
 import type { StudentProfileRead } from '../types/profile'
+import { choiceLabel } from './questionnaireFields'
 
 const SPECIAL_LABELS: Record<string, string> = {
     data_ia: 'Data & AI',
-    sciences_vie_terre: 'Sciences de la Vie et de la Terre',
-    sciences_mathematiques_a: 'Sciences Mathématiques A',
-    sciences_mathematiques_b: 'Sciences Mathématiques B',
+    sciences_vie_terre: 'Life and Earth Sciences',
+    sciences_mathematiques_a: 'Mathematical Sciences A',
+    sciences_mathematiques_b: 'Mathematical Sciences B',
+    statut_particulier: 'Special status',
+    a_verifier: 'To verify',
     public: 'Public',
     private: 'Private',
     prive: 'Private',
@@ -32,6 +35,8 @@ export function formatCodeLabel(value: string | null | undefined): string {
     if (SPECIAL_LABELS[value]) {
         return SPECIAL_LABELS[value]
     }
+    const translated = choiceLabel(value)
+    if (translated !== value) return translated
     return value
         .replace(/[_-]+/g, ' ')
         .replace(/\b\w/g, (char) => char.toUpperCase())
@@ -62,13 +67,22 @@ export function formatDuration(months: number | null | undefined): string {
     return `${months} months`
 }
 
+export const bacExams = {
+    examen_national: 'National exam',
+    examen_regional: 'Regional exam',
+} as const
+
+export function subjectGradeEntries(grades: Record<string, number> = {}) {
+    return Object.entries(grades).filter(([key]) => !Object.hasOwn(bacExams, key))
+}
+
 export function computeAverageGrade(
     grades: Record<string, number> | null | undefined,
 ): number | null {
     if (!grades) {
         return null
     }
-    const values = Object.values(grades).filter(
+    const values = subjectGradeEntries(grades).map(([, score]) => score).filter(
         (value) => typeof value === 'number' && Number.isFinite(value),
     )
     if (values.length === 0) {
@@ -88,7 +102,7 @@ export function computeProfileCompletion(
         Boolean(profile.bac_type),
         Boolean(profile.interests && profile.interests.length > 0),
         Boolean(profile.skills && profile.skills.length > 0),
-        Boolean(profile.grades && Object.keys(profile.grades).length > 0),
+        Boolean(profile.grades && subjectGradeEntries(profile.grades).length > 0),
         Boolean(profile.career_goal),
         Boolean(profile.preferred_type),
         Boolean(profile.preferred_city),

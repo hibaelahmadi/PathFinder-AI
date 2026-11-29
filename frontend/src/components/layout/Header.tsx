@@ -10,11 +10,6 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard' },
-    { id: 'questionnaire', label: 'Questionnaire', requiresAuth: true },
-    { id: 'profile', label: 'Profile', requiresAuth: true },
-    { id: 'recommendations', label: 'Recommendations', requiresAuth: true },
-    { id: 'compare', label: 'Compare' },
-    { id: 'pathways', label: 'Pathways' },
     { id: 'assistant', label: 'Evidence Search', requiresAuth: true },
     { id: 'admin', label: 'Admin', requiresAuth: true, adminOnly: true },
 ]
@@ -23,14 +18,12 @@ type HeaderProps = {
     currentPage: AppPage
     onNavigate: (page: AppPage) => void
     onSignIn: () => void
-    comparisonCount: number
 }
 
 function Header({
     currentPage,
     onNavigate,
     onSignIn,
-    comparisonCount,
 }: HeaderProps) {
     const { user, isAdmin, logout } = useAuth()
 
@@ -98,9 +91,6 @@ function Header({
                             onClick={() => onNavigate(item.id)}
                         >
                             <span>{item.label}</span>
-                            {item.id === 'compare' && comparisonCount > 0 && (
-                                <span className="nav-count">{comparisonCount}</span>
-                            )}
                             {item.requiresAuth && !user && (
                                 <span className="nav-lock" aria-label="Requires sign in">
                                     •

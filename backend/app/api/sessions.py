@@ -87,13 +87,15 @@ def create_session(
     categories = load("vocabulary")["categories"]
     options = {
         "inclure_budget_type": True,
+        "epreuves_par_filiere": True,
+        "coefficients_auto": True,
         "matieres": categories["required_subjects"],
         "codes_interets": categories["interests"],
         "codes_competences": categories["skills"],
         "codes_metiers": categories["career_paths"],
     }
     result = QuestionnaireResult.model_validate(
-        traiter_questionnaire(None, "start", **options)
+        traiter_questionnaire(None, "start", inclure_examens=True, **options)
     )
     if result.errors:
         raise HTTPException(status_code=422, detail=result.errors)
@@ -153,6 +155,7 @@ def process_questionnaire_action(
                 data.action,
                 data.reponse.model_dump() if data.reponse is not None else None,
                 **session.questionnaire_options,
+                inclure_examens=bool(session.questionnaire_options.get("inclure_budget_type")),
                 enrichir_profil=settings.QUESTIONNAIRE_ENRICH_PROFILE,
             )
         )

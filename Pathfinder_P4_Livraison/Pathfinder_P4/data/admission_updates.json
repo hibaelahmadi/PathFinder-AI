@@ -1,0 +1,288 @@
+{
+  "sources": {
+    "FSR-ACCESS": {"title": "Licence admission requirements", "url": "https://www.fsr.ac.ma/formation-licence-accordeon", "publisher": "Faculty of Sciences, Rabat"},
+    "FSR-2026": {"title": "2026–2027 teaching calendar", "url": "https://www.fsr.ac.ma/content/calendrier-emploi-du-temps", "publisher": "Faculty of Sciences, Rabat", "academic_year": "2026-2027"},
+    "UM5-FREE": {"title": "Tuition-free full-time undergraduate studies", "url": "https://www.um5.ac.ma/um5/sites/default/files/ODD/Rapport-final-global.pdf", "publisher": "Mohammed V University"},
+    "PUBLIC-TUITION": {"title": "Morocco public higher education tuition policy", "url": "https://gem-report-education-profiles.unesco.org/fr/node/1772.html", "publisher": "UNESCO"},
+    "AUI-2026": {"title": "Undergraduate programs and academic calendars", "url": "https://aui.ma/undergraduate-programs", "publisher": "Al Akhawayn University", "academic_year": "2026-2027"},
+    "AUI-PSY": {"title": "Bachelor in Psychology program", "url": "https://aui.ma/bachelor-in-psychology/school-of-social-sciences-arts-and-humanities", "publisher": "Al Akhawayn University"},
+    "OFPPT-DURATION": {"title": "Duration of diploma programs", "url": "https://www.ofppt.ma/index.php/fr/faq/quelle-est-la-duree-dune-formation-organisee-en-cours-du-jour", "publisher": "OFPPT"},
+    "FSSM-ACCESS": {"title": "Undergraduate course guide 2023–2024", "url": "https://www.uca.ma/public/files/docs/site-44-cedfaa2205cf5fbc2fec4a6d7b61084b-723937283.pdf", "publisher": "Cadi Ayyad University", "academic_year": "2023-2024"},
+    "FSSM-2026": {"title": "2026 course guide", "url": "https://uca.ma/fssm/fr/page/offre-de-formation", "publisher": "Cadi Ayyad University", "academic_year": "2026"},
+    "FSSM-REG": {"title": "2026 baccalaureate pre-enrolment", "url": "https://preins.uca.ma/", "publisher": "Cadi Ayyad University", "academic_year": "2026-2027"},
+    "ENSA-2026": {"title": "National ENSA admission circular 2026–2027", "url": "https://ensa.uit.ac.ma/wp-content/uploads/2026/06/Note-ENSA_2026_2027.pdf", "publisher": "Ministry of Higher Education", "academic_year": "2026-2027"},
+    "AUI-ACCESS": {"title": "Freshman admission requirements", "url": "https://aui.ma/admission-aid/undergraduates/freshmen", "publisher": "Al Akhawayn University"},
+    "AUI-TUITION": {"title": "Undergraduate tuition and fees", "url": "https://aui.ma/admission-aid/undergraduates/tuition-and-fees", "publisher": "Al Akhawayn University"},
+    "ESCA-ACCESS": {"title": "Undergraduate admissions", "url": "https://esca.ma/admissions/formation-initiale", "publisher": "ESCA"},
+    "ESCA-2026": {"title": "2026–2027 tuition schedule", "url": "https://esca.ma/hubfs/FI%20-%20FR.pdf?hsLang=fr", "publisher": "ESCA", "academic_year": "2026-2027"},
+    "UIC-GSI": {"title": "Information systems engineering fees and admission", "url": "https://uic.ac.ma/formation/genie-des-systemes-dinformations/", "publisher": "International University of Casablanca"},
+    "EMSI-FEES": {"title": "Fees and financing", "url": "https://emsi.ma/frais-et-financement/", "publisher": "EMSI"},
+    "SIST-ACCESS": {"title": "October 2026 admission requirements", "url": "https://sist.ac.ma/admission/", "publisher": "SIST", "academic_year": "2026-2027"},
+    "OFPPT-ACCESS": {"title": "Initial training admission", "url": "https://www.ofppt.ma/index.php/fr/conditions-dacces", "publisher": "OFPPT"},
+    "OFPPT-FEES": {"title": "Registration fees", "url": "https://newweb.ofppt.ma/fr/faq/combien-selevent-les-frais-dinscription-a-lofppt", "publisher": "OFPPT"},
+    "EAMR-ACCESS": {"title": "Engineering admissions", "url": "https://artsetmetiers.ma/fr/formation/concours-admission", "publisher": "Arts et Métiers Rabat", "academic_year": "2026-2027"},
+    "EAMR-FEES": {"title": "Engineering tuition", "url": "https://artsetmetiers.ma/fr/formation/frais-de-scolarite", "publisher": "Arts et Métiers Rabat"},
+    "ESKP-PHYSIO": {"title": "Physiotherapy admission", "url": "https://eskp.ma/ecole-kinesitherapie/", "publisher": "ESKP", "academic_year": "2026-2027"},
+    "ESKP-NURSING": {"title": "General nursing admission", "url": "https://eskp.ma/ecole-infirmier-polyvalent/", "publisher": "ESKP", "academic_year": "2026-2027"},
+    "ESKP-ANESTHESIA": {"title": "Anesthesia nursing admission", "url": "https://eskp.ma/ecole-infirmier-anesthesie-reanimation/", "publisher": "ESKP", "academic_year": "2026-2027"},
+    "IAV-2026": {"title": "APESA admission notice 2026–2027", "url": "https://iav.ac.ma/index.php/fr/node/2338", "publisher": "IAV Hassan II", "academic_year": "2026-2027"},
+    "ISIC-2026": {"title": "ISIC admission notice 2026–2027", "url": "https://isic.ac.ma/wp-content/uploads/2026/05/Avis-concours-dacces-les-3-cycles-de-formation_2026-2027.pdf", "publisher": "ISIC", "academic_year": "2026-2027"},
+    "ISCAE-2026": {"title": "2026–2027 admission competitions", "url": "https://groupeiscae.ma/fr/concours/", "publisher": "Groupe ISCAE", "academic_year": "2026-2027"},
+    "ENCG-2026": {"title": "2026–2027 admission and registration", "url": "https://www.encg.umi.ac.ma/admission", "publisher": "ENCG Meknes", "academic_year": "2026-2027"},
+    "ENA-2026": {"title": "2026–2027 notices", "url": "https://www.enameknes.ac.ma/annonces/", "publisher": "ENA Meknes", "academic_year": "2026-2027"},
+    "UIC-BIO": {"title": "Medical biology tuition and admission", "url": "https://uic.ac.ma/formation/biologie-medicale-et-techniques-de-laboratoire/", "publisher": "International University of Casablanca"},
+    "AEROSUP-ACCESS": {"title": "Admission requirements", "url": "https://aerosup.ma/admission/", "publisher": "AEROSUP"},
+    "AEROSUP-FEES": {"title": "2026–2028 tuition schedule", "url": "https://aerosup.ma/frais-financement/", "publisher": "AEROSUP", "academic_year": "2027-2028"},
+    "SUPTECH-PREP": {"title": "Initial preparatory cycle", "url": "https://www.suptech-sante.ma/1sty-cycle-initial", "publisher": "Suptech Santé"},
+    "SUPTECH-BIOMED": {"title": "Biomedical engineering cycle", "url": "https://mail.suptech-sante.ma/GB-initial", "publisher": "Suptech Santé"},
+    "SUPTECH-DIGITAL": {"title": "Digital and AI engineering in health", "url": "https://www.suptech-sante.ma/GDIAS-initial", "publisher": "Suptech Santé"},
+    "SUPTECH-EHEALTH": {"title": "Business intelligence and digital health licence", "url": "https://mail.suptech-sante.ma/LIDSED-initial", "publisher": "Suptech Santé"},
+    "SUPTECH-LOGISTICS": {"title": "Industrial engineering and hospital logistics licence", "url": "https://www.suptech-sante.ma/LGIH-initial", "publisher": "Suptech Santé"},
+    "SUPTECH-MAINTENANCE": {"title": "Medical maintenance licence", "url": "https://suptech-sante.ma/LMM-initial", "publisher": "Suptech Santé"}
+  },
+  "groups": [
+    {
+      "program_ids": ["P-526a58671d44b9", "P-8ef9b09b0a33e9"],
+      "admission_details": "The published engineering-cycle entry requires a scientific Bac+2 or CNC admission. A separate preparatory cycle accepts scientific baccalaureates. Published fee amounts are 38,000 MAD for the preparatory cycle and 42,000 MAD for the engineering cycle; the precise annual billing basis and campus offering need confirmation.",
+      "source_ids": ["SUPTECH-PREP", "SUPTECH-BIOMED"]
+    },
+    {
+      "program_ids": ["P-3ea2f8507a72c8", "P-2955cf584c5a8c"],
+      "admission_details": "The school publishes an initial preparatory cycle for scientific baccalaureates and a subsequent engineering cycle. The digital engineering page lists 42,000 MAD for the engineering cycle; annual billing, course entry and availability at each campus need confirmation.",
+      "source_ids": ["SUPTECH-PREP", "SUPTECH-DIGITAL"]
+    },
+    {
+      "program_ids": ["P-f361f12febd2a5"],
+      "admission_details": "The initial programme page describes post-baccalaureate entry and lists a tuition figure of 28,000 MAD for the licence cycle. The year, billing period and campus availability need confirmation.",
+      "source_ids": ["SUPTECH-EHEALTH"]
+    },
+    {
+      "program_ids": ["P-0222b9ccc606b8"],
+      "admission_details": "The school lists 28,000 MAD in tuition for the initial licence cycle. The academic year, annual billing period, campus and precise admission requirements need confirmation.",
+      "source_ids": ["SUPTECH-LOGISTICS"]
+    },
+    {
+      "program_ids": ["P-0ceb6e089bbf56"],
+      "admission_details": "The initial medical maintenance programme lists tuition of 28,000 MAD for the licence cycle. The academic year, annual billing period, campus and precise admission requirements need confirmation.",
+      "source_ids": ["SUPTECH-MAINTENANCE"]
+    },
+    {
+      "program_ids": ["P-c1f98f6dd7e221"],
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques", "sciences_technologies_electriques", "sciences_technologies_mecaniques"],
+      "annual_tuition_range": [42000, 50000],
+      "tuition_academic_year": "2026-2027 / 2027-2028",
+      "admission_details": "Scientific or technical baccalaureate for entry into the first year, application file and online test. Tuition for weekday classes is 42,000 MAD/year in years 1–2, 46,000 in year 3 and 50,000 in years 4–5. Registration and test fees are separate. The numerical admission cutoff is not published.",
+      "source_ids": ["AEROSUP-ACCESS", "AEROSUP-FEES"]
+    },
+    {
+      "program_ids": ["P-7a7ec6d86714e1"],
+      "direct_post_bac": false,
+      "annual_cost": 50000,
+      "admission_details": "Engineering entry is via scientific preparatory classes or qualifying higher-education degrees and a competitive selection. It is not a direct post-baccalaureate engineering admission. Moroccan tuition is 50,000 MAD annually before possible exemptions.",
+      "source_ids": ["EAMR-ACCESS", "EAMR-FEES"]
+    },
+    {
+      "program_ids": ["P-00acd10fcfc916", "P-d61de6705b8de0", "P-dc1f1e7727c076"],
+      "academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques"],
+      "admission_details": "The institution's 2026–2027 program pages require a scientific baccalaureate. Tuition and any additional selection criteria have not been verified.",
+      "source_ids": ["ESKP-PHYSIO", "ESKP-NURSING", "ESKP-ANESTHESIA"]
+    },
+    {
+      "program_ids": ["P-34ce387ece8e81"],
+      "academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques"],
+      "admission_details": "2026–2027: scientific baccalaureate obtained in 2026, age under 23 on September 1, 2026, and competitive selection. Numerical preselection requirements and age cannot yet be evaluated from the profile.",
+      "source_ids": ["IAV-2026"]
+    },
+    {
+      "program_ids": ["P-d625b54553eace"],
+      "academic_year": "2026-2027",
+      "admission_minimum_grades": {"bac_average": 14, "arabe": 14, "francais": 14, "third_language": 14},
+      "admission_details": "2026–2027: all baccalaureate streams, graduation in 2025 or 2026, age 17–25 on December 31, 2026, general baccalaureate average and Arabic, French and third language grades each at least 14/20. Written and oral exams follow preselection. The questionnaire lacks the required overall average and age.",
+      "source_ids": ["ISIC-2026"]
+    },
+    {
+      "program_ids": ["P-d501794a2d518f"],
+      "academic_year": "2026-2027",
+      "admission_details": "The 2026–2027 official competition portal lists the Management Licence with preselection, written and oral stages. The application is currently closed and quantitative requirements have not been verified.",
+      "source_ids": ["ISCAE-2026"]
+    },
+    {
+      "program_ids": ["P-f3862052f5b28c"],
+      "academic_year": "2026-2027",
+      "annual_cost": 0,
+      "admission_details": "The national TAFEM competition applies to the 2026–2027 first-year ENCG diploma. Mathematics, general knowledge, French and logic are tested; a current numerical threshold for the relevant baccalaureate stream has not been verified.",
+      "source_ids": ["ENCG-2026", "PUBLIC-TUITION"]
+    },
+    {
+      "program_ids": ["P-0c7514fd3a5114"],
+      "documented_academic_year": "2026-2027",
+      "admission_details": "The official 2026–2027 notices confirm enrolment in the first preparatory semester. The next campaign's eligibility criteria and quantitative thresholds still require confirmation.",
+      "source_ids": ["ENA-2026"]
+    },
+    {
+      "program_ids": ["P-eb6150c161b260"],
+      "annual_cost": 34000,
+      "duration_months": 36,
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques"],
+      "verified_city": "Casablanca",
+      "admission_details": "The institution lists annual tuition of 34,000 MAD for the medical biology and laboratory techniques licence. The academic year and complete numerical selection requirements have not been verified.",
+      "source_ids": ["UIC-BIO"]
+    },
+    {
+      "program_ids": ["P-85fd090349baf8"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b"],
+      "admission_minimum_grades": {},
+      "published_access_verified": true,
+      "required_subjects": ["mathematiques"],
+      "admission_details": "The published entry requirement is Mathematics A or B. The first year is shared with mathematical sciences; final choice of specialization follows academic orientation. No numeric entrance threshold is stated. Confirm the registration area and year's notice.",
+      "source_ids": ["FSR-ACCESS", "FSR-2026", "UM5-FREE"]
+    },
+    {
+      "program_ids": ["P-52c0a0b20b2cc6"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "career_paths": ["enseignant", "chercheur_scientifique"],
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques"],
+      "admission_minimum_grades_by_bac": {"sciences_mathematiques_a": {}, "sciences_mathematiques_b": {}, "sciences_physiques": {"mathematiques": 14, "physique_chimie": 14, "bac_average": 14}},
+      "published_access_verified": true,
+      "required_subjects": ["mathematiques", "physique_chimie"],
+      "admission_details": "Mathematics A/B accepted. Physical Sciences applicants require a dossier, at least mention Bien and national Mathematics and Physics grades of at least 14/20. The questionnaire does not record the overall baccalaureate average, so this additional condition cannot yet be evaluated.",
+      "source_ids": ["FSR-ACCESS", "FSR-2026", "UM5-FREE"]
+    },
+    {
+      "program_ids": ["P-4e0c18a3eb3075"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_technologies_electriques", "sciences_technologies_mecaniques"],
+      "admission_minimum_grades": {},
+      "published_access_verified": true,
+      "required_subjects": ["physique_chimie", "mathematiques"],
+      "admission_details": "Published entry streams are Mathematics A/B, Physical Sciences and electrical or mechanical technology. No numeric threshold is stated. Confirm the registration area and year's notice.",
+      "source_ids": ["FSR-ACCESS", "FSR-2026", "UM5-FREE"]
+    },
+    {
+      "program_ids": ["P-bcfb7febda6a9c"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques"],
+      "admission_minimum_grades": {},
+      "published_access_verified": true,
+      "required_subjects": ["mathematiques", "physique_chimie"],
+      "admission_details": "Mathematical or Physical Sciences baccalaureate accepted. No numeric threshold is stated. Confirm the registration area and year's notice.",
+      "source_ids": ["FSR-ACCESS", "FSR-2026", "UM5-FREE"]
+    },
+    {
+      "program_ids": ["P-8a584761b2e116", "P-23e5d3eeb148ae"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques"],
+      "admission_minimum_grades": {},
+      "published_access_verified": true,
+      "required_subjects": ["sciences_vie_terre", "physique_chimie"],
+      "admission_details": "Scientific baccalaureate streams accepted according to the faculty's published requirements. No numeric threshold is stated. Confirm the registration area and year's notice.",
+      "source_ids": ["FSR-ACCESS", "FSR-2026", "UM5-FREE"]
+    },
+    {
+      "program_ids": ["P-20f4fd96c42245"],
+      "application_requirements_verified": true,
+      "interests": ["mathematiques", "informatique", "data_ia"],
+      "career_paths": ["analyste_donnees", "developpeur_logiciel"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "duration_note": "Common core: four semesters; complete Licence: six semesters",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques"],
+      "required_subjects": ["mathematiques", "physique_chimie"],
+      "admission_details": "The 2023–2024 guide specifies Mathematics and Physical Sciences for MIP. The 2026 guide confirms the common core is offered, but the current stream-specific conditions have not been verified.",
+      "source_ids": ["FSSM-ACCESS", "FSSM-2026", "FSSM-REG", "PUBLIC-TUITION"]
+    },
+    {
+      "program_ids": ["P-48a2998199874b"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "duration_note": "Common core: four semesters; complete Licence: six semesters",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre"],
+      "required_subjects": ["sciences_vie_terre", "physique_chimie"],
+      "admission_details": "The 2023–2024 guide specifies these streams for BCG. The 2026 guide confirms the course offering; current entry rules still require confirmation.",
+      "source_ids": ["FSSM-ACCESS", "FSSM-2026", "FSSM-REG", "PUBLIC-TUITION"]
+    },
+    {
+      "program_ids": ["P-b0020e8550208a"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "duration_note": "Common core: four semesters; complete Licence: six semesters",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_technologies_electriques", "sciences_technologies_mecaniques"],
+      "required_subjects": ["physique_chimie", "mathematiques"],
+      "admission_details": "The 2023–2024 guide specifies these streams for Physics and Chemistry. The 2026 guide confirms the course offering; current entry rules still require confirmation.",
+      "source_ids": ["FSSM-ACCESS", "FSSM-2026", "FSSM-REG", "PUBLIC-TUITION"]
+    },
+    {
+      "program_ids": ["P-747c22e92d8bab"],
+      "application_requirements_verified": true,
+      "interests": ["informatique", "data_ia"],
+      "career_paths": ["analyste_donnees", "developpeur_logiciel"],
+      "annual_cost": 0,
+      "documented_academic_year": "2026-2027",
+      "duration_note": "Common core: four semesters; complete Licence: six semesters",
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_technologies_electriques", "sciences_technologies_mecaniques"],
+      "required_subjects": ["mathematiques"],
+      "admission_details": "The 2023–2024 guide describes file review for the applied computing core. No current numerical selection threshold has been verified.",
+      "source_ids": ["FSSM-ACCESS", "FSSM-2026", "FSSM-REG", "PUBLIC-TUITION"]
+    },
+    {
+      "program_ids": ["P-6fd39fcdac2e87"],
+      "academic_year": "2026-2027",
+      "annual_cost": 0,
+      "admission_details": "2026–2027: selection is based on 75% of the national examination and 25% of the regional examination, followed by a written competition. The circular does not publish the numerical selection threshold.",
+      "source_ids": ["ENSA-2026", "PUBLIC-TUITION"],
+      "admission_preselection_weights": {"examen_national": 0.75, "examen_regional": 0.25}
+    },
+    {
+      "program_ids": ["P-b1847513084b42", "P-1f62cefae1a3b1", "P-736889c569e466", "P-f3d05391bd8ef5", "P-a552716e5c73b4", "P-8095f47de9fc68", "P-dd85dd073aada3", "P-d4a08a564921e0", "P-6cfa325605182c", "P-6d332f60166568", "P-3fe963966727fb", "P-40bb570189414c", "P-0637a79f04ef69", "P-352181709c7b85", "P-a3507eed488dc0"],
+      "annual_tuition_range": [67200, 71400],
+      "documented_academic_year": "2026-2027",
+      "duration_note": "Credit-based undergraduate degree; normal load: 16–17 credits per semester. Completion time varies.",
+      "verified_city": "Ifrane",
+      "admission_details": "Undergraduate applicants submit high-school records and diploma and must pass GAT or provide SAT (minimum 920, including 500 in Math). An interview may be required. No Moroccan baccalaureate grade cutoff is published. Tuition estimate assumes 16–17 credits each semester at 2,100 MAD per credit for Moroccan students; additional fees are excluded.",
+      "source_ids": ["AUI-ACCESS", "AUI-TUITION", "AUI-2026"]
+    },
+    {
+      "program_ids": ["P-f9bab4bb8d054e"],
+      "academic_year": "2026-2027",
+      "annual_cost": 76000,
+      "tuition_academic_year": "2026-2027",
+      "verified_city": "Casablanca",
+      "admission_details": "Baccalaureate holders may apply to the Grande École program. File review and oral interview determine admission. No numerical bac threshold is published. 2026–2027 tuition is 76,000 MAD annually, excluding 6,000 MAD registration.",
+      "source_ids": ["ESCA-ACCESS", "ESCA-2026"]
+    },
+    {
+      "program_ids": ["P-09d2680ae8edd5"],
+      "accepted_bac_types": ["sciences_mathematiques_a", "sciences_mathematiques_b", "sciences_physiques", "sciences_vie_terre", "sciences_agronomiques", "sciences_technologies_electriques", "sciences_technologies_mecaniques"],
+      "annual_cost": 37000,
+      "verified_city": "Casablanca",
+      "admission_details": "Scientific or technical baccalaureate, dossier preselection and competition. No numerical cutoff is published. Published tuition: 37,000 MAD per year, excluding registration and test fees. The tariff page does not specify an academic year.",
+      "source_ids": ["UIC-GSI"]
+    },
+    {
+      "program_ids": ["P-1c738a86b88862", "P-59178787c0ddc1", "P-ecb4347639c127", "P-65f42c0e669ac3", "P-21acd6a9ce9a48"],
+      "annual_tuition_range": [40500, 44100],
+      "admission_details": "EMSI publishes 40,500 MAD/year for preparatory years and 44,100 MAD/year for engineering years, excluding registration. The tariff page is undated; campus-specific admission requirements and selection thresholds remain unverified.",
+      "source_ids": ["EMSI-FEES"]
+    },
+    {
+      "program_ids": ["P-90f4e5626acebc", "P-2192578a11cb12"],
+      "academic_year": "2026-2027",
+      "admission_details": "SIST's published October 2026 bachelor admission requires a Moroccan baccalaureate or equivalent and English proficiency equivalent to IELTS 6.0. Annual tuition has not been verified.",
+      "source_ids": ["SIST-ACCESS"]
+    },
+    {
+      "program_ids": ["P-da866dd92ff545", "P-0001fb71d9a1cd", "P-e36aa11bdc3b76"],
+      "duration_months": 24,
+      "admission_details": "OFPPT specialized technician training requires a baccalaureate or eligible technician diploma and age at most 30 at entry. Registration fee is 950 MAD; this is not annual tuition. Campus, stream eligibility and course availability must be verified.",
+      "source_ids": ["OFPPT-ACCESS", "OFPPT-FEES", "OFPPT-DURATION"]
+    }
+  ]
+}

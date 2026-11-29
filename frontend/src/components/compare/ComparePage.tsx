@@ -1,20 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
-import {
-    getP4ProgramCard,
-    listP4Institutions,
-    listP4Programs,
-} from '../../services/catalogueService'
+import { getP4ProgramCard } from '../../services/catalogueService'
 import { ApiError } from '../../services/http'
 import { getSessionRecommendations } from '../../services/recommendationService'
 import { getSessions } from '../../services/sessionService'
-import type {
-    P4Institution,
-    P4Program,
-    P4ProgramCard,
-} from '../../types/catalogue'
+import type { P4ProgramCard } from '../../types/catalogue'
 import type { RecommendationRead } from '../../types/recommendation'
-import { formatCodeLabel, formatDuration } from '../../utils/formatters'
+import { formatCodeLabel, formatDuration, formatMad } from '../../utils/formatters'
 import {
     EmptyCard,
     LoadingCard,
@@ -24,6 +16,9 @@ import {
 
 type ComparePageProps = {
     selectedIds: string[]
+    preferredSessionId: number | null
+    onGoToRecommendations: () => void
+    onFilterSelection: (ids: string[]) => void
     onToggleProgram: (programId: string) => void
     onClearSelection: () => void
     onOpenProgram: (programId: string) => void
@@ -31,73 +26,38 @@ type ComparePageProps = {
 
 export function ComparePage({
     selectedIds,
+    preferredSessionId,
+    onGoToRecommendations,
+    onFilterSelection,
     onToggleProgram,
     onClearSelection,
     onOpenProgram,
 }: ComparePageProps) {
     const { token } = useAuth()
 
-    const [catalogPrograms, setCatalogPrograms] = useState<P4Program[]>([])
-    const [institutionsMap, setInstitutionsMap] = useState<Record<string, P4Institution>>({})
     const [cards, setCards] = useState<P4ProgramCard[]>([])
     const [recByProgramId, setRecByProgramId] = useState<Record<string, RecommendationRead>>({})
-    const [searchText, setSearchText] = useState('')
-    const [isLoadingCatalog, setIsLoadingCatalog] = useState(true)
+    const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(true)
     const [isLoadingCards, setIsLoadingCards] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
-        const controller = new AbortController()
-
-        Promise.all([
-            listP4Programs({ limit: 100, include_archive: false }, controller.signal),
-            listP4Institutions(0, 100, controller.signal),
-        ])
-            .then(([programsRes, instRes]) => {
-                if (controller.signal.aborted) {
-                    return
-                }
-                setError(null)
-                setCatalogPrograms(programsRes.items)
-                const map: Record<string, P4Institution> = {}
-                for (const inst of instRes.items) {
-                    map[inst.institution_id] = inst
-                }
-                setInstitutionsMap(map)
-            })
-            .catch((err) => {
-                if (err instanceof DOMException && err.name === 'AbortError') {
-                    return
-                }
-                setError(
-                    err instanceof ApiError
-                        ? err.message
-                        : 'Unable to load exploration catalogue for comparison.',
-                )
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setIsLoadingCatalog(false)
-                }
-            })
-
-        return () => controller.abort()
-    }, [])
-
-    useEffect(() => {
+        setRecByProgramId({})
         if (!token) {
+            setIsLoadingRecommendations(false)
             return
         }
         const controller = new AbortController()
+        setIsLoadingRecommendations(true)
 
         getSessions(token, 0, 50, controller.signal)
             .then(async (sessions) => {
                 if (controller.signal.aborted) {
                     return
                 }
-                const confirmed = [...sessions]
-                    .reverse()
-                    .find((s) => s.status === 'completed' && s.profile_confirmed)
+                const completed = sessions.filter(s => s.status === 'completed' && s.profile_confirmed)
+                const confirmed = completed.find(s => s.id === preferredSessionId)
+                    ?? completed[completed.length - 1]
                 if (!confirmed) {
                     setRecByProgramId({})
                     return
@@ -105,7 +65,7 @@ export function ComparePage({
                 const recs = await getSessionRecommendations(
                     confirmed.id,
                     token,
-                    100,
+                    2000,
                     controller.signal,
                 )
                 if (controller.signal.aborted) {
@@ -117,22 +77,37 @@ export function ComparePage({
                 }
                 setRecByProgramId(map)
             })
-            .catch(() => {
-                // Optional enrichment from confirmed session
+            .catch((err) => {
+                if (!controller.signal.aborted) {
+                    setError(err instanceof ApiError ? err.message : 'Unable to load your recommendations.')
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setIsLoadingRecommendations(false)
             })
 
         return () => controller.abort()
-    }, [token])
+    }, [token, preferredSessionId])
 
     useEffect(() => {
-        if (selectedIds.length === 0) {
+        if (isLoadingRecommendations || error) return
+        const allowed = selectedIds.filter(id => recByProgramId[id])
+        if (allowed.length !== selectedIds.length) onFilterSelection(allowed)
+    }, [isLoadingRecommendations, error, selectedIds, recByProgramId, onFilterSelection])
+
+    useEffect(() => {
+        const allowed = selectedIds.filter(id => recByProgramId[id])
+        setCards([])
+        if (allowed.length === 0 || isLoadingRecommendations) {
+            setIsLoadingCards(false)
             return
         }
 
         const controller = new AbortController()
+        setIsLoadingCards(true)
 
         Promise.all(
-            selectedIds.map((id) => getP4ProgramCard(id, controller.signal)),
+            allowed.map((id) => getP4ProgramCard(id, controller.signal)),
         )
             .then((loaded) => {
                 if (!controller.signal.aborted) {
@@ -157,40 +132,21 @@ export function ComparePage({
             })
 
         return () => controller.abort()
-    }, [selectedIds])
+    }, [selectedIds, recByProgramId, isLoadingRecommendations])
 
-    const activeCards = selectedIds.length === 0 ? [] : cards
+    const activeCards = cards.filter(card => selectedIds.includes(card.program_id) && recByProgramId[card.program_id])
     const activeRecByProgramId = token ? recByProgramId : {}
-
-    const filteredPrograms = useMemo(() => {
-        const query = searchText.trim().toLowerCase()
-        if (!query) {
-            return catalogPrograms.slice(0, 12)
-        }
-        return catalogPrograms
-            .filter((program) => {
-                const inst = institutionsMap[program.institution_id]
-                return (
-                    program.name.toLowerCase().includes(query) ||
-                    (program.field ?? '').toLowerCase().includes(query) ||
-                    (inst?.name ?? '').toLowerCase().includes(query) ||
-                    (inst?.city ?? '').toLowerCase().includes(query)
-                )
-            })
-            .slice(0, 12)
-    }, [catalogPrograms, institutionsMap, searchText])
 
     return (
         <div className="workspace-stack">
             <section className="panel">
                 <div className="panel-heading">
                     <div>
-                        <span className="eyebrow">GET /catalogue/programs &amp; /catalogue/programs/&#123;id&#125;</span>
                         <h2>Compare Academic Programs</h2>
                         <p>
-                            Select 2 to 4 programs from the exploration catalogue to compare costs,
-                            institutions, cities, duration, and official source verification side by side.
+                            Compare only the recommendations you selected, side by side.
                         </p>
+                        <button type="button" className="btn-secondary btn-sm" onClick={onGoToRecommendations}>Back to recommendations</button>
                     </div>
                     {selectedIds.length > 0 && (
                         <button
@@ -205,73 +161,17 @@ export function ComparePage({
 
                 {error && <StatusBanner tone="error" message={error} />}
 
-                <div className="compare-picker">
-                    <label htmlFor="compare-search">Find programs to add (up to 4)</label>
-                    <input
-                        id="compare-search"
-                        type="search"
-                        value={searchText}
-                        onChange={(event) => setSearchText(event.target.value)}
-                        placeholder="Search by program name, institution, city, or field..."
-                    />
-
-                    {isLoadingCatalog ? (
-                        <LoadingCard label="Loading exploration catalogue..." />
-                    ) : (
-                        <div className="picker-grid">
-                            {filteredPrograms.map((program) => {
-                                const inst = institutionsMap[program.institution_id]
-                                const isSelected = selectedIds.includes(program.program_id)
-                                const isFull = !isSelected && selectedIds.length >= 4
-                                return (
-                                    <div
-                                        key={program.program_id}
-                                        className={
-                                            isSelected ? 'picker-item selected' : 'picker-item'
-                                        }
-                                    >
-                                        <div>
-                                            <strong>{program.name}</strong>
-                                            <p className="muted-text">
-                                                {inst?.name ?? program.institution_id}
-                                                {inst?.city ? ` · ${inst.city}` : ''}
-                                            </p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            className={
-                                                isSelected ? 'btn-secondary btn-sm' : 'btn-primary btn-sm'
-                                            }
-                                            disabled={isFull}
-                                            onClick={() => onToggleProgram(program.program_id)}
-                                        >
-                                            {isSelected
-                                                ? 'Remove'
-                                                : isFull
-                                                    ? 'Max 4'
-                                                    : 'Add'}
-                                        </button>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    )}
-                </div>
             </section>
 
             <section className="panel">
                 <h3>Side-by-side comparison</h3>
 
-                {isLoadingCards ? (
+                {isLoadingCards || isLoadingRecommendations ? (
                     <LoadingCard label="Loading program comparison cards..." />
-                ) : activeCards.length < 2 ? (
+                ) : activeCards.length === 0 ? (
                     <EmptyCard
-                        title={
-                            activeCards.length === 0
-                                ? 'No programs selected'
-                                : 'Select at least one more program'
-                        }
-                        description="Choose at least 2 programs above (or click Compare from Recommendations or Pathways) to inspect differences side by side."
+                        title="No recommendations selected"
+                        description="Open a recommendation and click Add to comparison. You can compare up to four selected programmes."
                     />
                 ) : (
                     <div className="table-scroll">
@@ -282,7 +182,7 @@ export function ComparePage({
                                     {activeCards.map((card) => (
                                         <th key={card.program_id} scope="col">
                                             <div className="compare-col-header">
-                                                <span>{card.name}</span>
+                                                <span>{englishProgram(card.program_id, card.name)}</span>
                                                 <button
                                                     type="button"
                                                     className="btn-link"
@@ -328,8 +228,8 @@ export function ComparePage({
                                     <th scope="row">Degree / Duration</th>
                                     {activeCards.map((card) => (
                                         <td key={card.program_id}>
-                                            {card.degree_type ?? '—'} ·{' '}
-                                            {formatDuration(card.duration_months)}
+                                            {englishCatalogueText(card.degree_type ?? '-')} ·{' '}
+                                            {card.duration_note ?? formatDuration(card.duration_months)}
                                         </td>
                                     ))}
                                 </tr>
@@ -346,7 +246,9 @@ export function ComparePage({
                                 <tr>
                                     <th scope="row">Annual Cost</th>
                                     {activeCards.map((card) => (
-                                        <td key={card.program_id}>{card.cost_label}</td>
+                                        <td key={card.program_id}>{card.annual_tuition_range
+                                            ? `${card.annual_tuition_range[0].toLocaleString('en-US')}–${card.annual_tuition_range[1].toLocaleString('en-US')} MAD / year (published range)`
+                                            : formatMad(card.annual_cost)}</td>
                                     ))}
                                 </tr>
                                 <tr>
@@ -389,7 +291,7 @@ export function ComparePage({
                                                 verified={card.admissions_current_verified}
                                             />
                                             <div className="muted-text">
-                                                {card.academic_year ?? 'Year unspecified'} ·{' '}
+                                                {card.academic_year ?? (card.documented_academic_year ? `${card.documented_academic_year} (teaching calendar)` : 'Year not published')} ·{' '}
                                                 {formatCodeLabel(card.eligibility)}
                                             </div>
                                         </td>
@@ -431,3 +333,4 @@ export function ComparePage({
 }
 
 export default ComparePage
+import { englishCatalogueText, englishProgram } from '../../utils/catalogueEnglish'

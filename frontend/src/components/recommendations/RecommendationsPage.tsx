@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { englishProgram } from '../../utils/catalogueEnglish'
+import { choiceLabel } from '../../utils/questionnaireFields'
 import { useAuth } from '../../contexts/AuthContext'
 import { ApiError } from '../../services/http'
 import { getSessionRecommendations } from '../../services/recommendationService'
@@ -8,68 +10,46 @@ import type {
     RecommendationRead,
     SessionRecommendations,
 } from '../../types/recommendation'
-import { formatCodeLabel, formatMad } from '../../utils/formatters'
 import {
     EmptyCard,
     LoadingCard,
     StatusBanner,
-    VerificationBadge,
 } from '../common/StateFeedback'
 
 type RecommendationsPageProps = {
     preferredSessionId: number | null
+    selectedIds: string[]
+    onSelectSession: (sessionId: number) => void
     onOpenProgram: (programId: string) => void
-    onAddToCompare: (programId: string) => void
     onGoToQuestionnaire: () => void
 }
 
 function RecommendationCard({
     item,
     onOpenProgram,
-    onAddToCompare,
+    selected = false,
 }: {
     item: RecommendationRead
     onOpenProgram: (programId: string) => void
-    onAddToCompare: (programId: string) => void
+    selected?: boolean
 }) {
     return (
-        <article className="rec-card">
+        <article className={selected ? 'rec-card rec-card-selected' : 'rec-card'}>
             <div className="rec-card-header">
                 <div>
-                    <span className="eyebrow">
-                        {item.program_code} · {item.institution_id}
-                    </span>
-                    <h3>{item.program}</h3>
-                    <p className="muted-text">
+                    <h3>
                         {item.institution_name ?? 'Institution name not specified'}
-                        {item.city ? ` · ${item.city}` : ' · City to verify'}
-                    </p>
+                    </h3>
+                    <p className="muted-text">{englishProgram(item.program_id, item.program)}</p>
+                    {selected && <span className="shortlist-mark">✓ Added to comparison</span>}
                 </div>
 
                 <div className="rec-score-box">
                     <span className="score-label">Compatibility</span>
                     <strong>
-                        {item.score !== null ? item.score.toFixed(2) : 'Missing score'}
+                        {item.score !== null ? `${item.score.toFixed(2)}%` : 'Missing score'}
                     </strong>
                 </div>
-            </div>
-
-            <div className="badge-row">
-                <VerificationBadge verified={item.admissions_current_verified} />
-                <span className="badge badge-neutral">
-                    Eligibility: {formatCodeLabel(item.constraints.eligibility)}
-                </span>
-                <span className="badge badge-neutral">
-                    Feasibility: {formatCodeLabel(item.constraints.feasibility)}
-                </span>
-                <span className="badge badge-neutral">
-                    {formatMad(item.annual_cost)}
-                </span>
-                {item.academic_year && (
-                    <span className="badge badge-neutral">
-                        Year {item.academic_year}
-                    </span>
-                )}
             </div>
 
             {item.explanations.length > 0 && (
@@ -77,28 +57,11 @@ function RecommendationCard({
                     <h4>Why this matches your profile</h4>
                     <ul>
                         {item.explanations.map((line, idx) => (
-                            <li key={`${item.program_id}-exp-${idx}`}>{line}</li>
+                            <li key={`${item.program_id}-exp-${idx}`}>{line.replace(/: (.+)\.$/, (_, codes: string) => `: ${choiceLabel(codes)}.`)}</li>
                         ))}
                     </ul>
                 </div>
             )}
-
-            {item.constraints.reasons.length > 0 && (
-                <div className="rec-section">
-                    <h4>Constraints &amp; notes</h4>
-                    <ul>
-                        {item.constraints.reasons.map((reason, idx) => (
-                            <li key={`${item.program_id}-reason-${idx}`}>{reason}</li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-
-            <p className="muted-text rec-meta">
-                Source: <strong>{item.source_id}</strong> ({item.source_locator}) · Status:{' '}
-                {formatCodeLabel(item.status)} · Matching: {formatCodeLabel(item.matching_status)}
-            </p>
-            {item.notes && <p className="muted-text rec-notes">{item.notes}</p>}
 
             <div className="rec-actions">
                 <button
@@ -108,13 +71,6 @@ function RecommendationCard({
                 >
                     Inspect card &amp; official source
                 </button>
-                <button
-                    type="button"
-                    className="btn-secondary btn-sm"
-                    onClick={() => onAddToCompare(item.program_id)}
-                >
-                    Compare
-                </button>
             </div>
         </article>
     )
@@ -122,8 +78,9 @@ function RecommendationCard({
 
 export function RecommendationsPage({
     preferredSessionId,
+    selectedIds,
+    onSelectSession,
     onOpenProgram,
-    onAddToCompare,
     onGoToQuestionnaire,
 }: RecommendationsPageProps) {
     const { token } = useAuth()
@@ -132,7 +89,7 @@ export function RecommendationsPage({
     const [selectedSessionId, setSelectedSessionId] = useState<number | null>(
         preferredSessionId,
     )
-    const [topN, setTopN] = useState(10)
+    const [topN, setTopN] = useState(2000)
     const [data, setData] = useState<SessionRecommendations | null>(null)
     const [isLoadingSessions, setIsLoadingSessions] = useState(true)
     const [isLoadingRecs, setIsLoadingRecs] = useState(false)
@@ -221,14 +178,13 @@ export function RecommendationsPage({
         return () => controller.abort()
     }, [token, selectedSessionId, topN])
 
-    const visibleData = selectedSessionId === null ? null : data
+    const visibleData = data?.session_id === selectedSessionId ? data : null
 
     return (
         <div className="workspace-stack">
             <section className="panel">
                 <div className="panel-heading">
                     <div>
-                        <span className="eyebrow">GET /sessions/&#123;id&#125;/recommendations</span>
                         <h2>Academic Recommendations</h2>
                         <p>
                             Ranked exploration matches computed from your confirmed questionnaire
@@ -241,9 +197,11 @@ export function RecommendationsPage({
                                 <span>Session</span>
                                 <select
                                     value={selectedSessionId ?? ''}
-                                    onChange={(event) =>
-                                        setSelectedSessionId(Number(event.target.value))
-                                    }
+                                    onChange={(event) => {
+                                        const id = Number(event.target.value)
+                                        setSelectedSessionId(id)
+                                        onSelectSession(id)
+                                    }}
                                 >
                                     {sessions.map((session) => (
                                         <option key={session.id} value={session.id}>
@@ -259,9 +217,9 @@ export function RecommendationsPage({
                                     value={topN}
                                     onChange={(event) => setTopN(Number(event.target.value))}
                                 >
-                                    {[5, 10, 20, 50, 100].map((val) => (
+                                    {[2000, 5, 10, 20, 50, 100].map((val) => (
                                         <option key={val} value={val}>
-                                            Top {val}
+                                            {val === 2000 ? 'All matches' : `Top ${val}`}
                                         </option>
                                     ))}
                                 </select>
@@ -275,6 +233,7 @@ export function RecommendationsPage({
                     title="Important orientation notice"
                     message="A compatibility score reflects alignment with your declared preferences and known criteria — it is NOT an admission probability. Always verify active admission requirements on the official source."
                 />
+                <p className="shortlist-summary"><strong>{selectedIds.length} of 4 programmes selected.</strong> Open a recommendation and choose Add to comparison to build your shortlist.</p>
 
                 {error && <StatusBanner tone="error" message={error} />}
 
@@ -312,24 +271,35 @@ export function RecommendationsPage({
                     <div className="workspace-stack">
                         <div>
                             <h3 className="section-subtitle">
-                                Primary Recommendations ({visibleData.recommendations.length} shown of{' '}
+                                Recommendations and application pathways ({visibleData.recommendations.length} shown of{' '}
                                 {visibleData.recommendations_total})
                             </h3>
                             {visibleData.recommendations.length === 0 ? (
                                 <EmptyCard
-                                    title="No direct matches found"
-                                    description="No programs matched all of your current constraints directly. Check the 'Locations to verify' section below or adjust your questionnaire answers."
+                                    title="No matching programmes found"
+                                    description="No available catalogue programme matches your selected fields, Bac stream, grades, cities, sector and budget. Review your choices or check whether the catalogue covers your desired programme."
                                 />
                             ) : (
                                 <div className="cards-grid">
-                                    {visibleData.recommendations.map((item) => (
+                                    {visibleData.recommendations.filter(item => item.constraints.eligibility === 'eligible').map((item) => (
                                         <RecommendationCard
                                             key={item.program_id}
                                             item={item}
+                                            selected={selectedIds.includes(item.program_id)}
                                             onOpenProgram={onOpenProgram}
-                                            onAddToCompare={onAddToCompare}
                                         />
                                     ))}
+                                </div>
+                            )}
+                            {visibleData.recommendations.some(item => item.constraints.eligibility === 'unknown') && (
+                                <div>
+                                    <h3 className="section-subtitle">Application pathways — admission to confirm</h3>
+                                    <p className="muted-text">These are potential matches, not confirmed admissions. Check the missing entry requirements, selection thresholds, tuition and availability listed on each card.</p>
+                                    <div className="cards-grid">
+                                        {visibleData.recommendations.filter(item => item.constraints.eligibility === 'unknown').map(item => (
+                                            <RecommendationCard key={item.program_id} item={item} selected={selectedIds.includes(item.program_id)} onOpenProgram={onOpenProgram} />
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -350,7 +320,6 @@ export function RecommendationsPage({
                                             key={item.program_id}
                                             item={item}
                                             onOpenProgram={onOpenProgram}
-                                            onAddToCompare={onAddToCompare}
                                         />
                                     ))}
                                 </div>
